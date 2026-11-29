@@ -12,6 +12,19 @@ public class BlueAutoMode extends BioBuzzForward30Auto {
 
     @Override
     protected boolean isSecondShotTargetSingleTag(int id) {
-        return id >= 42 && id <= 45;
+        return id >= 38 && id <= 41;
+    }
+
+    /** Blue is the field-space mirror of Red. */
+    @Override
+    protected String targetNameForShot(String shotName) {
+        return "OPENING".equals(shotName) ? "BLUE SCORING" : "BLUE AUDIENCE";
+    }
+
+    @Override
+    protected boolean isTargetSingleTagForShot(String shotName, int id) {
+        return "OPENING".equals(shotName)
+                ? id >= 42 && id <= 45
+                : id >= 38 && id <= 41;
     }
 }
