@@ -20,6 +20,7 @@ public class TaraPedroPath extends LinearOpMode {
     private FlowerArmSystem flowerArmSystem;
     private CameraSystem cameraSystem;
     Follower follower;
+    private double intakePower;
 
 
     @Override
@@ -38,19 +39,19 @@ public class TaraPedroPath extends LinearOpMode {
         final PoseFactory poseFactory = PoseFactory.degrees();
 
         final Pose start = poseFactory.of(54.9893, 7.5508, 270);
-        final Pose path1 = poseFactory.of(8.1595, 13.652, 270);
+        final Pose path1 = poseFactory.of(6.3627, 18.9302, 270);
         final Pose path1Control1 = poseFactory.of(25.6744, 24.5519, 0);
-        final Pose point2Start = poseFactory.of(8.1595, 13.652, 270);
-        final Pose point2 = poseFactory.of(7.8827, 1.7051, 270);
-        final Pose point3Start = poseFactory.of(7.8827, 1.7051, 270);
-        final Pose point3 = poseFactory.of(8.16, 13.65, 270);
-        final Pose point4 = poseFactory.of(50.1257, 129.3029, -90);
-        final Pose point4Control1 = poseFactory.of(54.9677, 3.5937, 0);
-        final Pose point4Control2 = poseFactory.of(15.6037, 127.8593, 0);
-        final Pose point4Segment2Start = poseFactory.of(50.1257, 129.3029, -96.5359);
-        final Pose point4Segment2End = poseFactory.of(50.1257, 129.3029, 270);
-        final Pose point5Start = poseFactory.of(50.1257, 129.3029, 270);
-        final Pose point5 = poseFactory.of(47.2252, 135.1021, 270);
+        final Pose point2Start = poseFactory.of(6.3627, 18.9302, 270);
+        final Pose point2 = poseFactory.of(6.4228, 14.9567, 270);
+        final Pose point3Start = poseFactory.of(6.4228, 14.9567, 270);
+        final Pose point3 = poseFactory.of(6.8124, 19.1528, 270);
+        final Pose point4 = poseFactory.of(49.5642, 125.7092, -90);
+        final Pose point4Control1 = poseFactory.of(41.6038, 4.7167, 0);
+        final Pose point4Control2 = poseFactory.of(9.9886, 141.5, 0);
+        final Pose point4Segment2Start = poseFactory.of(49.5642, 125.7092, -102.7497);
+        final Pose point4Segment2End = poseFactory.of(49.5642, 125.7092, 270);
+        final Pose point5Start = poseFactory.of(49.5642, 125.7092, 270);
+        final Pose point5 = poseFactory.of(47.7867, 132.4068, 270);
         final Pose point5Control1 = poseFactory.of(46.3119, 107.9565, 0);
         final Pose point6 = poseFactory.of(5.2782, 121.1734, -75.4436);
         final Pose point6Control1 = poseFactory.of(0, 141.5, 0);
@@ -83,24 +84,34 @@ public class TaraPedroPath extends LinearOpMode {
         follower.setPose(start);
         follower.update();
         shooterSystem.shoot(this, 0.48, 0.97, 4.0);
-        followPath(route1);
-        followPath(route2);
-        followPath(route3);
-        followPath(route4);
+
+        followPath(route1, true);
+        flowerArmSystem.lowerFlowerArm();
+        followPath(route2, true);
+        followPath(route3, false);
+        followPath(route4, false);
         CameraSystem.TagInfo tag = cameraSystem.getTag();
         if (tag.isRedTarget()) {
             shooterSystem.shoot(this, 0.48, 0.97, 4.0);
         }
-        followPath(route5);
-        followPath(route6);
+        followPath(route5, false);
+        followPath(route6, false);
     }
 
     /** Drives one Pedro path to completion before the next command begins. */
-    private void followPath(Path path) {
+    private void followPath(Path path, boolean intakeOn) {
         follower.follow(path);
         while (opModeIsActive() && follower.isBusy()) {
             follower.update();
+            if (intakeOn) {
+                intakeSystem.startIntake(1);
+            }
+            telemetry.addData("Intake", intakePower == 0.0 ? "STOPPED" : "RUNNING (%.2f)", intakePower);
+            telemetry.update();
         }
     }
-}
+
+
+    }
+
 

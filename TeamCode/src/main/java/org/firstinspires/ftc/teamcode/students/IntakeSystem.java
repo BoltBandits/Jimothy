@@ -27,6 +27,9 @@ public class IntakeSystem {
         stopIntake();
         return opMode.opModeIsActive();
     }
+    public void startIntake(double power){
+        intake.setPower(Range.clip(power, -1.0, 1.0));
+    }
 
     public void stopIntake() {
         intake.setPower(0.0);
