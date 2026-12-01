@@ -42,7 +42,15 @@ public class CameraSystem {
      * call this method whenever the current tag information is needed.
      */
     public TagInfo getTag() {
-        AprilTagDetection tag = closestTag();
+        return toTagInfo(closestTag());
+    }
+
+    /** Returns the closest currently visible blue AprilTag, or a not-found reading. */
+    public TagInfo getBlueTag() {
+        return toTagInfo(closestBlueTag());
+    }
+
+    private TagInfo toTagInfo(AprilTagDetection tag) {
         if (tag == null) {
             return TagInfo.none();
         }
@@ -85,6 +93,35 @@ public class CameraSystem {
         return closest;
     }
 
+    private AprilTagDetection closestBlueTag() {
+        AprilTagDetection closest = null;
+        for (AprilTagDetection detection : aprilTags.getDetections()) {
+            if (detection.ftcPose == null || !isBlue(detection)) {
+                continue;
+            }
+            if (closest == null || detection.ftcPose.range < closest.ftcPose.range) {
+                closest = detection;
+            }
+        }
+        return closest;
+    }
+
+    private boolean isBlue(AprilTagDetection detection) {
+        String name = "";
+        if (detection instanceof AprilTagSingleDetection) {
+            AprilTagSingleDetection single = (AprilTagSingleDetection) detection;
+            if (single.metadata != null) {
+                name = single.metadata.name;
+            }
+        } else if (detection instanceof AprilTagClusterDetection) {
+            AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
+            if (cluster.metadata != null) {
+                name = cluster.metadata.name;
+            }
+        }
+        return name.toUpperCase().contains("BLUE");
+    }
+
     /** One immutable reading from the camera. */
     public static class TagInfo {
         public final boolean found;
@@ -123,8 +160,8 @@ public class CameraSystem {
                     Double.NaN, Double.NaN);
         }
 
-        public boolean isRedTarget() {
-            return found && name.toUpperCase().contains("RED");
+        public boolean isBlueTarget() {
+            return found && name.toUpperCase().contains("BLUE");
         }
     }
 }
