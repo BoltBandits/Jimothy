@@ -18,6 +18,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 import com.qualcomm.robotcore.util.RobotLog;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
@@ -64,6 +65,8 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
     private static final String TAG = "TeleopV6";
     private static final double LOG_PERIOD_S = 0.25;
     private static final double DRIVE_DEADZONE = 0.15;
+    // Each getCurrent() call is a separate hub read, so sample drive currents at most 10x/s.
+    private static final double DRIVE_CURRENT_SAMPLE_PERIOD_S = 0.1;
     // Enable the webcam-backed AprilTag alignment system.
     private static final boolean USB_WEBCAM_ENABLED = true;
     private static final double RED_TARGET_UPRIGHT_ROLL_TOLERANCE_DEGREES = 8.0;
@@ -96,10 +99,10 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
     private static final List<Blinker.Step> SOLID_BLUE =
             Collections.singletonList(new Blinker.Step(Color.BLUE, 1, TimeUnit.SECONDS));
 
-    private DcMotor leftFrontDrive;
-    private DcMotor rightFrontDrive;
-    private DcMotor leftBackDrive;
-    private DcMotor rightBackDrive;
+    private DcMotorEx leftFrontDrive;
+    private DcMotorEx rightFrontDrive;
+    private DcMotorEx leftBackDrive;
+    private DcMotorEx rightBackDrive;
     private DcMotor intake;
     protected DcMotorEx launcher;
     private CRServo windmillServo;
@@ -120,6 +123,13 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
     private double rightFrontPower;
     private double leftBackPower;
     private double rightBackPower;
+    // Cached drive motor currents (amps), refreshed every DRIVE_CURRENT_SAMPLE_PERIOD_S.
+    private double leftFrontCurrent;
+    private double rightFrontCurrent;
+    private double leftBackCurrent;
+    private double rightBackCurrent;
+    private final ElapsedTime driveCurrentTimer = new ElapsedTime();
+    private boolean driveCurrentSampled;
     private double intakePower;
     private double windmillPower;
     private boolean windmillFeedArmed;
@@ -133,10 +143,10 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
 
     @Override
     public void init() {
-        leftFrontDrive = hardwareMap.get(DcMotor.class, RobotHookups.Names.FRONT_LEFT);
-        rightFrontDrive = hardwareMap.get(DcMotor.class, RobotHookups.Names.FRONT_RIGHT);
-        leftBackDrive = hardwareMap.get(DcMotor.class, RobotHookups.Names.BACK_LEFT);
-        rightBackDrive = hardwareMap.get(DcMotor.class, RobotHookups.Names.BACK_RIGHT);
+        leftFrontDrive = hardwareMap.get(DcMotorEx.class, RobotHookups.Names.FRONT_LEFT);
+        rightFrontDrive = hardwareMap.get(DcMotorEx.class, RobotHookups.Names.FRONT_RIGHT);
+        leftBackDrive = hardwareMap.get(DcMotorEx.class, RobotHookups.Names.BACK_LEFT);
+        rightBackDrive = hardwareMap.get(DcMotorEx.class, RobotHookups.Names.BACK_RIGHT);
         // Mechanisms are optional so a drivetrain-only robot can still use TeleOp.
         intake = hardwareMap.tryGet(DcMotor.class, "intake_motor");
         launcher = hardwareMap.tryGet(DcMotorEx.class, RobotHookups.Names.SHOOTER);
@@ -277,7 +287,11 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
         }
         if (windmillServo != null) windmillServo.setPower(windmillPower);
 
-        telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftFrontPower, rightFrontPower);
+        sampleDriveCurrents();
+        telemetry.addData("Drive power LF/RF/LB/RB", "%.2f / %.2f / %.2f / %.2f",
+                leftFrontPower, rightFrontPower, leftBackPower, rightBackPower);
+        telemetry.addData("Drive current A LF/RF/LB/RB", "%.2f / %.2f / %.2f / %.2f",
+                leftFrontCurrent, rightFrontCurrent, leftBackCurrent, rightBackCurrent);
         telemetry.addData("Raw drive sticks F / S / R", "%.3f / %.3f / %.3f",
                 -gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
         telemetry.addData("Drive deadzone", "%.0f%%", DRIVE_DEADZONE * 100.0);
@@ -504,6 +518,19 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
         rightFrontDrive.setPower(rightFrontPower);
         leftBackDrive.setPower(leftBackPower);
         rightBackDrive.setPower(rightBackPower);
+    }
+
+    // Shows a dragging or weak wheel when the robot curves while driving straight.
+    private void sampleDriveCurrents() {
+        if (driveCurrentSampled && driveCurrentTimer.seconds() < DRIVE_CURRENT_SAMPLE_PERIOD_S) {
+            return;
+        }
+        driveCurrentSampled = true;
+        driveCurrentTimer.reset();
+        leftFrontCurrent = leftFrontDrive.getCurrent(CurrentUnit.AMPS);
+        rightFrontCurrent = rightFrontDrive.getCurrent(CurrentUnit.AMPS);
+        leftBackCurrent = leftBackDrive.getCurrent(CurrentUnit.AMPS);
+        rightBackCurrent = rightBackDrive.getCurrent(CurrentUnit.AMPS);
     }
 
     private double applyDriveDeadzone(double input) {
