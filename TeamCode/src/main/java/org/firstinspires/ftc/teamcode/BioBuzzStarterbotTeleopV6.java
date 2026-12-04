@@ -233,13 +233,7 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
                 assistedRotation(applyDriveDeadzone(gamepad1.right_stick_x)));
         updateArm();
 
-        if (gamepad2.right_trigger > 0) {
-            intakePower = gamepad2.right_trigger;
-        } else if (gamepad2.left_trigger > 0) {
-            intakePower = -gamepad2.left_trigger;
-        } else {
-            intakePower = 0.0;
-        }
+        intakePower = requestedIntakePower();
 
         updateTurbo();
         updateAutomaticShooterTarget();
@@ -543,6 +537,13 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
         return gamepad2.right_bumper || turbo;
     }
 
+    protected double requestedIntakePower() {
+        if (gamepad2.right_trigger > 0) {
+            return gamepad2.right_trigger;
+        }
+        return -gamepad2.left_trigger;
+    }
+
     /** Specialized TeleOps may show red instead of off when targeting is not ready. */
     protected boolean showRedWhenNotReady() {
         return false;
@@ -602,12 +603,16 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
         return "BIOBUZZ v6 - AprilTag alignment lights";
     }
 
+    protected double launcherEjectVelocity() {
+        return LAUNCHER_EJECT_VELOCITY;
+    }
+
     private void launch() {
         if (launcher == null) return;
         if (shouldRunLauncher()) {
             launcher.setVelocity(launcherTargetVelocity);
         } else if (gamepad2.left_bumper) {
-            launcher.setVelocity(-LAUNCHER_EJECT_VELOCITY);
+            launcher.setVelocity(-launcherEjectVelocity());
         } else {
             launcher.setVelocity(0.0);
         }
