@@ -38,16 +38,16 @@
     out+=line([366,111],[397,111],C.upper,3)+text(408,116,`UPPER LIMIT  ${f(upper.rpm,rpmDigits)} RPM`,{fill:C.upper,'font-size':14,'font-weight':600});
     out+=text(1160,116,'3.6 in ball · ideal entry',{'text-anchor':'end','font-size':13});
     const all=H.profiles.flatMap(p=>p.lines.flat()),maxY=Math.max(...all.map(p=>p[1]))+7;
-    const maxZ=Math.max(...all.map(p=>p[2]),...upper.samples.map(p=>p[2]),position?83:0)+9;
-    const minY=position?-6:release[1]-24,scale=Math.min(1000/(maxY-minY),415/maxZ),floor=578;
-    const left=(W-(maxY-minY)*scale)/2;
+    const maxZ=Math.max(...all.map(p=>p[2]),...upper.samples.map(p=>p[2]))+2;
+    const minY=-6,scale=Math.min(860/(maxY-minY),420/maxZ),floor=598;
+    const left=40+(860-(maxY-minY)*scale)/2;
     const project=p=>[left+(p[1]-minY)*scale,floor-p[2]*scale];
     const side=(y,z)=>project([H.centerX,y,z]);
     const lowerCurve=lower.samples.map(project),upperCurve=upper.samples.map(project);
     // Equal horizontal and vertical scales keep the arc and hive in proportion.
     out+=path([...lowerCurve,...upperCurve.slice().reverse()],'none',0,'#7de1c316',true);
-    out+=line([left-20,floor],[W-left+20,floor],'#8196a4',1.5);
-    out+=tag('rect',{x:left-20,y:floor+1,width:W-2*left+40,height:9,fill:'#263641'});
+    out+=line([left-20,floor],[left+(maxY-minY)*scale+20,floor],'#8196a4',1.5);
+    out+=tag('rect',{x:left-20,y:floor+1,width:(maxY-minY)*scale+40,height:9,fill:'#263641'});
     if(position){
       const wall=side(0,0),top=side(0,11);
       out+=line(wall,top,'#a3b8c5',3);
@@ -74,7 +74,7 @@
     }
     const gate=[model.bottom,model.top].map(v=>[H.centerX,H.normal[1]*(model.front+model.back)/2+H.up[1]*v,H.normal[2]*(model.front+model.back)/2+H.up[2]*v]);
     out+=line(project(gate[0]),project(gate[1]),'#b9e6d77a',1,'4 5');
-    out+=text(...side(pivotY+3,77),'RED HIVE',{'font-size':15,'font-weight':650,'letter-spacing':1.5,fill:C.red,'text-anchor':'middle'});
+    out+=text(...side(pivotY+3,69),'RED HIVE',{'font-size':15,'font-weight':650,'letter-spacing':1.5,fill:C.red,'text-anchor':'middle'});
 
     // The 18-inch rear-to-release length is an explicit assumption, not CAD.
     const bodyTop=9,bodyDepth=positions?positions.robotDepth:18;

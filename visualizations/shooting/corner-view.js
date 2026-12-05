@@ -22,11 +22,11 @@
   const forward=position.direction,center=positions.center;
   const bearing=window.ShootingAnnotations.bearingDegrees(forward);
   const along=p=>(p[0]-center[0])*forward[0]+(p[1]-center[1])*forward[1];
-  const maxHeight=Math.max(...Object.values(scenarios).flatMap(s=>s.shots.flatMap(q=>q.samples.map(p=>p[2]))))+9;
+  const maxHeight=Math.max(...Object.values(scenarios).flatMap(s=>s.shots.flatMap(q=>q.samples.map(p=>p[2]))))+2;
   // Both corner drawings use the same scale and put the aperture center at s=0.
   const minS=-Math.max(...positions.facingCorners.map(p=>p.distance))-29,maxS=60;
-  const scale=Math.min(930/(maxS-minS),358/maxHeight),floor=577;
-  const left=(W-(maxS-minS)*scale)/2;
+  const scale=Math.min(860/(maxS-minS),420/maxHeight),floor=598;
+  const left=40+(860-(maxS-minS)*scale)/2;
   const side=(s,z)=>[left+(s-minS)*scale,floor-z*scale];
   const project=p=>side(along(p),p[2]);
   const release=[...position.release,P.heightMeters/.0254],releaseS=-position.distance;
@@ -53,8 +53,8 @@
       out+=line([366,109],[397,109],C.upper,3)+text(408,114,`UPPER LIMIT  ${f(entry.upper.rpm,0)} RPM`,{fill:C.upper,'font-weight':650});
       out+=text(40,145,'Both limits check the full ball against the tilted opening in 3D.',{'font-size':13});
     }
-    out+=line([left-18,floor],[W-left+18,floor],'#8196a4',1.5);
-    out+=tag('rect',{x:left-18,y:floor+1,width:W-2*left+36,height:9,fill:'#263641'});
+    out+=line([left-18,floor],[left+(maxS-minS)*scale+18,floor],'#8196a4',1.5);
+    out+=tag('rect',{x:left-18,y:floor+1,width:(maxS-minS)*scale+36,height:9,fill:'#263641'});
     const wallSteps=forward.map((v,i)=>((v>0?0:positions.fieldSize)-position.release[i])/v);
     const wallS=releaseS+Math.max(...wallSteps),wall=side(wallS,0),wallTop=side(wallS,11.6);
     out+=line(wall,wallTop,'#91a9b6',2.5)+text(wall[0]-8,wallTop[1]-10,'Field wall',{'text-anchor':'end','font-size':11});
