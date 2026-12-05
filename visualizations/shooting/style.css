@@ -1,0 +1,73 @@
+:root{color-scheme:dark;--bg:#10171d;--panel:#18232c;--line:#30414e;--text:#edf4f5;--muted:#a8bac7;--mint:#6be0ce;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text)}
+main{max-width:1420px;margin:auto;padding:30px 36px}
+header{display:flex;justify-content:space-between;align-items:center;gap:25px;margin-bottom:26px}
+h1{font-size:36px;line-height:1.2;letter-spacing:-1px;margin:8px 0}
+h2{font-size:16px;margin:0 0 13px}
+p{margin:8px 0 12px;color:var(--muted)}
+.eyebrow{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--mint)}
+.badge{border:1px solid #476756;border-radius:25px;padding:8px 14px;color:#c6dcc4;white-space:nowrap;font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:24px;align-items:start}
+.map-panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.map-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.map-title span,.map-caption{font-size:11px;color:var(--muted)}
+.map-title h2{margin:0}
+canvas{display:block;width:min(100%,68vh);height:auto;margin:auto;border-radius:5px;cursor:crosshair;background:#111c24;touch-action:none}
+canvas:focus-visible{outline:2px solid var(--mint)}
+.map-caption{display:flex;justify-content:space-between;margin:8px 0 18px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:12px;height:12px;border-radius:3px;background:var(--swatch);display:inline-block;flex:none}
+.fine{font-size:11px;line-height:1.6;margin-bottom:0}
+aside{display:grid;gap:18px}
+.controls{display:grid;gap:12px}
+.controls h2{margin:0}
+.controls p{margin:0}
+.controls label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+input,select,button{font:inherit}
+select,input[type=number]{width:100%;border:1px solid #3c515f;background:#101b23;color:var(--text);padding:8px 9px;border-radius:6px;min-width:0}
+input[type=range]{width:100%;accent-color:var(--mint)}
+input[type=checkbox]{accent-color:var(--mint)}
+button{border:1px solid #426071;background:#213440;border-radius:6px;color:var(--text);padding:6px 10px;font-size:11px;cursor:pointer}
+button:hover{background:#304957}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.checks{display:grid;gap:8px}
+.checks label{display:flex;align-items:center;gap:6px}
+.controls [hidden]{display:none}
+summary{font-size:12px;color:var(--muted);cursor:pointer}
+details[open]{display:grid}
+details .pair,details>label{margin-top:12px}
+details button{margin-top:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin:16px 0}
+.stat small{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+.stat strong{font-size:18px;font-weight:550}
+.status{font-size:13px;padding:9px 11px;border-radius:6px;background:#243d3b;color:#9ee6d9}
+.status.warn{background:#473b28;color:#edcf99}
+.status.fail{background:#432f35;color:#e6b8c3}
+#profile{width:100%;height:auto;background:#111c24;border-radius:6px}
+.notice{margin:22px 0;padding:17px 20px;border:1px solid #76603c;border-radius:10px;background:#30291f;color:#e8cfaa;font-size:13px}
+.notice strong{color:#f1dec3}
+.evidence{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:30px;font-size:12px}
+.evidence h2{margin-bottom:8px}
+.evidence p:last-child{margin-bottom:0}
+a{color:var(--mint)}
+@media(min-width:1200px){.map-panel{position:sticky;top:20px}
+}
+@media(max-width:960px){main{padding:20px}
+.layout{grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+.card,.map-panel{padding:15px}
+.map-title span{display:none}
+}
+@media(max-width:750px){header{display:block}
+h1{font-size:30px}
+.badge{display:inline-block;margin-top:5px}
+.layout{grid-template-columns:1fr}
+aside{grid-template-columns:1fr 1fr;align-items:start}
+.evidence{grid-template-columns:1fr;gap:18px}
+}
+@media(max-width:500px){aside{grid-template-columns:1fr}
+.legend{grid-template-columns:1fr}
+main{padding:15px}
+}

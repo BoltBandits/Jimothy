@@ -3,6 +3,21 @@
 This workspace is a full FTC SDK Android Studio project plus local helper
 scripts for working with the Control Hub.
 
+## Shooting area visualization
+
+The shooting diagrams use the BIOBUZZ field CAD and the team’s launch geometry.
+Camera defaults are 12 inches high and tilted 45° upward. See the
+[geometry assumptions and calibration cross-check](visualizations/shooting/README.md).
+
+The [shooting trajectory diagrams](visualizations/shooting/trajectory-closest.html)
+show the closest and farthest head-on shots and corner shots facing the hive.
+Each side view includes the lower and upper ideal entry trajectories, field
+positions, and bearing for the fixed Desmos launch geometry. SVG and PNG exports
+are included.
+The corresponding [top views](visualizations/shooting/top-closest.html) show
+left/right aiming limits, field-wall constraints, and predicted AprilTag yaw,
+roll, and camera bearing at each limit.
+
 ## Android Studio Tutorial
 
 This tutorial assumes you switch Wi-Fi by hand. Do not use `ftc-net-run` for

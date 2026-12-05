@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jimothy · Shooting areas</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script><script defer src="model.js"></script><script defer src="view.js"></script>
+</head>
+<body>
+  <main>
+    <header><div><p class="eyebrow">BOLT BANDITS / JIMOTHY</p><h1>Where can we shoot?</h1>
+      <p>Explore the TeleOp calibration on the BIOBUZZ field. Click the field to inspect a position.</p></div>
+      <a class="badge" href="trajectory-closest.html">View shooting trajectories →</a></header>
+    <section id="diagnostic" class="notice" role="status"></section>
+    <div class="layout">
+      <section class="map-panel" aria-label="Shooting area map">
+        <div class="map-title"><strong id="map-title">RED AUDIENCE</strong><span>Scoring table ↑ · all distances in inches</span></div>
+        <canvas id="field" width="840" height="840" tabindex="0" aria-label="Interactive overhead shooting map. Click to place robot, or use arrow keys to move it."></canvas>
+        <div class="map-caption"><span>Audience ↓ · origin at lower left</span><span id="position">x 55.9 / y 7.7</span></div>
+        <div class="legend">
+          <span><i style="--swatch:#b79bed"></i>24–27: close, mixed results</span>
+          <span><i style="--swatch:#4dc9c0"></i>27–34: logged ranges</span>
+          <span><i style="--swatch:#67a0cd"></i>34–40: sparse / mixed</span>
+          <span><i style="--swatch:#b58940"></i>40–120: unverified</span>
+        </div>
+        <p class="fine">Colors show range coverage where the aim and minimum-range checks pass. They do not represent scoring probabilities. Gray outlines are CAD structure projections; robot clearance and flight paths are not modeled.</p>
+      </section>
+      <aside>
+        <section class="card controls"><h2>Target & camera</h2>
+          <label>Cell<select id="target"><option value="red-audience">Red audience</option><option value="red-scoring">Red scoring</option><option value="blue-scoring">Blue scoring</option><option value="blue-audience">Blue audience</option></select></label>
+          <label>Hive state<select id="pose"><option value="scoring">Selected cell in scoring position</option><option value="cad">Original CAD snapshot</option></select></label>
+          <p id="target-note" class="fine"></p>
+          <div class="pair"><label>Camera height (in)<input id="height" type="number" min="1" max="60" step="0.5" value="12"></label>
+            <label>Upward tilt (°)<input id="pitch" type="number" min="0" max="85" step="1" value="45"></label></div>
+          <label>Aiming<select id="aim"><option value="auto">Turn to calibrated preferred bearing</option><option value="locked">Hold one field heading</option></select></label>
+          <label id="heading-label" hidden>Field heading · <output id="heading-out">90°</output><input id="heading" type="range" min="0" max="359" step="1" value="90"></label>
+          <div class="checks"><label><input id="unverified" type="checkbox" checked> Show unverified ranges to 120 in</label>
+            <label><input id="path" type="checkbox"> Overlay edited autonomous path</label></div>
+          <details><summary>Mounting & target adjustments</summary>
+            <div class="pair"><label>Camera forward (in)<input id="forward" type="number" min="-18" max="18" step="0.5" value="0"></label>
+              <label>Camera left (in)<input id="left" type="number" min="-18" max="18" step="0.5" value="0"></label></div>
+            <p class="fine">Offsets are from robot center. Zero horizontal offsets and no camera yaw or roll are assumed.</p>
+            <label>Opening height (in)<input id="goal-height" type="number" min="15" max="80" step="any" value="58.129"></label>
+            <p class="fine">Defaults to CAD geometry. Override only to explore a different calibration fixture.</p>
+            <button id="reset" type="button">Reset to measured assumptions</button>
+          </details>
+        </section>
+        <section class="card"><div class="map-title"><h2>Selected position</h2><button id="start" type="button">Auto start</button></div>
+          <p id="status" class="status"></p><div id="stats" class="stats"></div>
+          <svg id="profile" viewBox="0 0 340 150" role="img" aria-label="Side view of camera and opening, showing optical axis and line of sight"></svg>
+          <p class="fine">Solid line: line of sight. Dashed line: camera optical axis. This is not a ball trajectory.</p>
+          <p id="range-note" class="fine"></p>
+        </section>
+      </aside>
+    </div>
+    <section class="card evidence"><div><h2>What the calibration supports</h2><p id="evidence"></p>
+      <p>The current code uses camera-reported range and roll to choose speed, minimum distance, and a mirrored bearing window. Live readiness also needs a detected cluster, enough tag visibility, and flywheel speed. These cannot be verified by the map.</p>
+      <p>The autonomous path overlay is a position reference. Autonomous routines currently use fixed shooter speed settings; the TeleOp speed curve shown here is not automatically applied to autonomous.</p></div>
+      <div><h2>Source geometry</h2><p>Measured from FIRST’s official BIOBUZZ STEP, version 26-27.2, corresponding to the supplied Onshape field. The cluster target is the cell opening, rather than the printed tag strip.</p>
+        <p id="cad-stats"></p><p><a href="https://cad.onshape.com/documents/a355e772e3d24813de7852ee/w/f106353168f1f92100b81259/e/95d1e1e442b4138cccaf2d73" target="_blank" rel="noopener">Open Onshape field ↗</a> · <a href="https://ftc-docs.firstinspires.org/en/latest/tech_tips/tech-tips/tech-tip-apriltag-clusters/tech-tip-apriltag-clusters.html" target="_blank" rel="noopener">FTC cluster reference ↗</a></p></div>
+    </section>
+  </main>
+</body>
+</html>

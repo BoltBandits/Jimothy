@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jimothy · Farthest corner shot</title>
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="trajectory.css">
+  <script defer src="data.js"></script><script defer src="desmos-parameters.js"></script>
+  <script defer src="hive-side-geometry.js"></script><script defer src="trajectory-model.js"></script>
+  <script defer src="hive-entry-model.js"></script><script defer src="corner-position-model.js"></script><script defer src="corner-sections.js"></script><script defer src="shooting-annotations.js"></script><script defer src="corner-view.js"></script>
+</head>
+<body data-position="corner-farthest"><main>
+  <header><div><p class="eyebrow">BOLT BANDITS / JIMOTHY</p><h1>Farthest corner shot</h1>
+    <p>Robot faces the hive at a 148.8° field bearing, from the farthest corner on the opening side. Trajectory shown from the side.</p></div>
+    <nav aria-label="Diagram exports"><button id="export-svg">Save SVG</button><button id="export-png">Save PNG</button></nav></header>
+  <section class="card drawing">
+    <svg id="diagram" viewBox="0 0 1200 740" role="img" aria-labelledby="diagram-title diagram-description"></svg>
+  </section>
+  <p id="entry-summary" class="entry-summary" aria-live="polite"></p>
+  <p class="caption"><a href="trajectory-closest.html">Closest head-on shot</a> · <a href="trajectory-farthest.html">Farthest head-on shot</a> · <a href="trajectory-corner-closest.html">Closest corner shot</a> · <a href="trajectory-corner-farthest.html">Farthest corner shot</a></p>
+  <p class="caption">The main diagram stays a side view. Both corners are on the opening-facing side of the same raised red audience cell, using a rotated 18 × 18-inch estimated robot footprint touching both inside walls. Green/orange curves show the lower and upper ideal rim-entry limits at the fixed 72° launch angle. The blue line measures true 3D camera-to-sticker distance, projected into the side view. A line does not imply the camera can see the tags.</p>
+  <p class="caption"><a href="top-corner-farthest.html">Top view: left/right aiming limits and AprilTag yaw/roll →</a></p>
+  <p class="caption">The gold arc measures the launch angle above horizontal. The field inset marks the robot center, front shooter, and raised hive opening; coordinates are in inches from the lower-left inside corner, with +X right and +Y up. Field bearing is the robot’s horizontal aiming direction toward the hive, measured counterclockwise from +X: 0° points right and 90° points up in the inset. Launch elevation is measured above horizontal.</p>
+  <details class="model-details"><summary>Model & sources</summary>
+    <p>The hive cell outline and both faces of its inner rim are sectioned from FIRST’s official STEP v26-27.2. The diagram uses the overlap of the two rim openings through the measured rim thickness. It checks the ball’s full spherical cross section throughout entry, including the sloped roof edges. The limits just reach zero rim clearance in this ideal model.</p>
+    <p>The 3.6-inch diameter is the larger NECTAR size; it gives conservative opening clearance for either standard ball size. Ideal ball speed equals wheel rim speed, matching your Desmos equation. Drag, spin, speed transfer losses, rebounds, hive tipping, and ball retention are not simulated. This shows entry limits, not measured scoring reliability.</p>
+    <p>The corner model compares the two corners on the opening side of the same raised cell, excluding corners behind its closed back. “Farthest” means the farther of these two opening-facing corners. It rotates the estimated 18 × 18-inch square toward the hive, fits the entire footprint inside the 141.348-inch CAD perimeter, then places the shooter at the front midpoint. The side view projects along that horizontal flight direction with equal horizontal and vertical scales. Solid hive/frame profiles are actual CAD sections through the vertical flight plane; faint lines provide projected context.</p>
+    <p>The tilted opening is checked in 3D, including lateral movement across the aperture, both rim faces, and the full 3.6-inch spherical ball. Both facing-corner views show clear ideal entry windows at the fixed 72° elevation, aiming horizontally toward the opening center. The farthest facing corner is field (141.348, 0), about 74.0 inches horizontally from the front shooter to the opening center. The CAD check uses 801 points along each entire flight and includes major red hive and frame parts; fasteners are omitted. Contacts after entry, rebounds, and retention are not simulated. The camera remains directly above the front shooter at 12 inches, pitched up 45°.</p>
+    <p>The RPM values here are calculated wheel revolutions per minute. The existing Java calibration labels values such as 31.5 as RPM, whereas Desmos uses 1890 RPM = 31.5 rev/s. That unit discrepancy is unresolved; robot code is unchanged.</p>
+    <p><a href="https://cad.onshape.com/documents/a355e772e3d24813de7852ee/w/f106353168f1f92100b81259/e/95d1e1e442b4138cccaf2d73">Field CAD</a> · <a href="https://ftc-resources.firstinspires.org/ftc/archive/2027/game/manual-09">Official opening and ball dimensions</a> · <a href="https://www.desmos.com/calculator/oyg0slmzjo">Desmos model</a></p>
+  </details>
+</main></body></html>

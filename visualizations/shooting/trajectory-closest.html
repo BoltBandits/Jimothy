@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jimothy · Closest head-on shot</title>
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="trajectory.css">
+  <script defer src="data.js"></script><script defer src="desmos-parameters.js"></script>
+  <script defer src="hive-side-geometry.js"></script><script defer src="trajectory-model.js"></script>
+  <script defer src="hive-entry-model.js"></script><script defer src="shooting-position-model.js"></script><script defer src="shooting-annotations.js"></script><script defer src="trajectory-view.js"></script>
+</head>
+<body data-position="closest"><main>
+  <header><div><p class="eyebrow">BOLT BANDITS / JIMOTHY</p><h1>Closest head-on shot</h1>
+    <p>Robot faces the hive head-on at a 90.0° field bearing, from the nearest centered position that clears the raised opening.</p></div>
+    <nav aria-label="Diagram exports"><button id="export-svg">Save SVG</button><button id="export-png">Save PNG</button></nav></header>
+  <section class="card drawing">
+    <svg id="diagram" viewBox="0 0 1200 740" role="img" aria-labelledby="diagram-title diagram-description"></svg>
+  </section>
+  <p id="entry-summary" class="entry-summary" aria-live="polite"></p>
+  <p class="caption"><a href="trajectory-closest.html">Closest head-on shot</a> · <a href="trajectory-farthest.html">Farthest head-on shot</a> · <a href="trajectory-corner-closest.html">Closest corner shot</a> · <a href="trajectory-corner-farthest.html">Farthest corner shot</a></p>
+  <p class="caption">The curves bound an ideal entry window for a centered 3.6-inch ball. The blue line measures straight-line distance from the camera to the AprilTag sticker cluster center. The front shooter sits directly below the camera. An 18-inch rear-to-shooter length is estimated from the team’s near-maximum starting size. Robot silhouette is illustrative.</p>
+  <p class="caption"><a href="top-closest.html">Top view: left/right aiming limits and AprilTag yaw/roll →</a></p>
+  <p class="caption">The gold arc measures the launch angle above horizontal. The field inset marks the robot center, front shooter, and raised hive opening; coordinates are in inches from the lower-left inside corner, with +X right and +Y up. Field bearing is the robot’s horizontal aiming direction toward the hive, measured counterclockwise from +X: 0° points right and 90° points up in the inset. Launch elevation is measured above horizontal.</p>
+  <details class="model-details"><summary>Model & sources</summary>
+    <p>The hive cell outline and both faces of its inner rim are sectioned from FIRST’s official STEP v26-27.2. The diagram uses the overlap of the two rim openings through the measured rim thickness. It checks the ball’s full spherical cross section throughout entry, including the sloped roof edges. The limits just reach zero rim clearance in this ideal model.</p>
+    <p>The 3.6-inch diameter is the larger NECTAR size; it gives conservative opening clearance for either standard ball size. Ideal ball speed equals wheel rim speed, matching your Desmos equation. Drag, spin, speed transfer losses, rebounds, hive tipping, and ball retention are not simulated. This shows entry limits, not measured scoring reliability.</p>
+    <p>Both position limits follow the centerline directly in front of the raised red audience cell. The 18-inch rear-to-shooter length is estimated from the team’s near-maximum starting footprint, consistent with <a href="https://ftc-resources.firstinspires.org/ftc/game/manual-12#page=4">R102’s 18-inch starting cube</a>. The farthest position puts the rear at the inside audience wall (field Y=0). The closest position numerically maximizes full-ball rim clearance over entry height, then finds the nearest feasible release. It is rounded outward to the nearest 0.1 inch; at the exact boundary the two speed limits merge. Both drawings use the same scale. These are centered shots at the same raised cell, rather than a search over diagonal approaches or other cell states. The camera is directly above the shooter, 12 inches from the floor and pitched 45° upward. The blue line ends at the physical sticker cluster’s CAD center, rather than the opening reference reported by an SDK cluster detection. This is a straight-line distance, not SDK <code>ftcPose.range</code>, which projects into the camera’s right/forward plane.</p>
+    <p>The RPM values here are calculated wheel revolutions per minute. The existing Java calibration labels values such as 31.5 as RPM, whereas Desmos uses 1890 RPM = 31.5 rev/s. That unit discrepancy is unresolved; robot code is unchanged.</p>
+    <p><a href="https://cad.onshape.com/documents/a355e772e3d24813de7852ee/w/f106353168f1f92100b81259/e/95d1e1e442b4138cccaf2d73">Field CAD</a> · <a href="https://ftc-resources.firstinspires.org/ftc/archive/2027/game/manual-09">Official opening and ball dimensions</a> · <a href="https://www.desmos.com/calculator/oyg0slmzjo">Desmos model</a></p>
+  </details>
+</main></body></html>

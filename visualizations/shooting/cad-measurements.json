@@ -1,0 +1,354 @@
+{
+  "fieldSize": 141.348,
+  "units": "inches",
+  "targets": [
+    {
+      "key": "blue-audience",
+      "alliance": "blue",
+      "label": "BLUE AUDIENCE",
+      "side": -1,
+      "mirrored": false,
+      "raised": false,
+      "goal": [
+        83.43236,
+        50.24425,
+        36.92214
+      ],
+      "decal": [
+        83.43236,
+        59.27972,
+        35.64705
+      ],
+      "axes": [
+        [
+          1.0,
+          -0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          0.86603,
+          0.5
+        ],
+        [
+          -0.0,
+          -0.5,
+          0.86603
+        ]
+      ],
+      "front": [
+        0.0,
+        0.5,
+        -0.86603
+      ],
+      "cadPart": "am-5888-blue1: Blue Goal April Tag (Audience)"
+    },
+    {
+      "key": "blue-scoring",
+      "alliance": "blue",
+      "label": "BLUE SCORING",
+      "side": 1,
+      "mirrored": true,
+      "raised": true,
+      "goal": [
+        83.43236,
+        86.97492,
+        58.1286
+      ],
+      "decal": [
+        83.43236,
+        83.56145,
+        49.66611
+      ],
+      "axes": [
+        [
+          -1.0,
+          0.0,
+          -0.0
+        ],
+        [
+          0.0,
+          -0.86603,
+          -0.5
+        ],
+        [
+          -0.0,
+          -0.5,
+          0.86603
+        ]
+      ],
+      "front": [
+        0.0,
+        0.5,
+        -0.86603
+      ],
+      "cadPart": "am-5888-blue2: Blue Goal April Tag (Scoring)"
+    },
+    {
+      "key": "red-audience",
+      "alliance": "red",
+      "label": "RED AUDIENCE",
+      "side": -1,
+      "mirrored": true,
+      "raised": true,
+      "goal": [
+        57.93236,
+        54.37308,
+        58.1286
+      ],
+      "decal": [
+        57.93236,
+        57.78655,
+        49.66611
+      ],
+      "axes": [
+        [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          0.86603,
+          -0.5
+        ],
+        [
+          0.0,
+          0.5,
+          0.86603
+        ]
+      ],
+      "front": [
+        -0.0,
+        -0.5,
+        -0.86603
+      ],
+      "cadPart": "am-5888-red1: Red Goal April Tag (Audience)"
+    },
+    {
+      "key": "red-scoring",
+      "alliance": "red",
+      "label": "RED SCORING",
+      "side": 1,
+      "mirrored": false,
+      "raised": false,
+      "goal": [
+        57.93236,
+        91.10375,
+        36.92214
+      ],
+      "decal": [
+        57.93236,
+        82.06828,
+        35.64705
+      ],
+      "axes": [
+        [
+          -1.0,
+          -0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.86603,
+          0.5
+        ],
+        [
+          0.0,
+          0.5,
+          0.86603
+        ]
+      ],
+      "front": [
+        -0.0,
+        -0.5,
+        -0.86603
+      ],
+      "cadPart": "am-5888-red2: Red Goal April Tag (Scoring)"
+    }
+  ],
+  "outlines": [
+    {
+      "name": "am-5884: Flower Backstop",
+      "bounds": [
+        91.32314,
+        0.22267,
+        96.80986,
+        2.2774
+      ],
+      "height": [
+        22.40401,
+        22.65413
+      ]
+    },
+    {
+      "name": "am-5884: Flower Backstop",
+      "bounds": [
+        139.0706,
+        91.32314,
+        141.12533,
+        96.80986
+      ],
+      "height": [
+        22.40401,
+        22.65413
+      ]
+    },
+    {
+      "name": "am-5884: Flower Backstop",
+      "bounds": [
+        0.22267,
+        44.53814,
+        2.2774,
+        50.02486
+      ],
+      "height": [
+        22.40401,
+        22.65413
+      ]
+    },
+    {
+      "name": "am-5876: A-Frame Leg",
+      "bounds": [
+        82.93141,
+        70.674,
+        94.96964,
+        89.7414
+      ],
+      "height": [
+        0.21767,
+        41.39864
+      ]
+    },
+    {
+      "name": "am-5875: A-Frame Top Bar",
+      "bounds": [
+        58.68141,
+        70.174,
+        82.68141,
+        71.174
+      ],
+      "height": [
+        40.9497,
+        41.9497
+      ]
+    },
+    {
+      "name": "am-5879-B: Frame Foot B",
+      "bounds": [
+        93.45719,
+        51.19737,
+        95.3259,
+        53.47932
+      ],
+      "height": [
+        0.01511,
+        2.12776
+      ]
+    },
+    {
+      "name": "am-5879-A: Frame Foot A",
+      "bounds": [
+        93.45719,
+        87.86868,
+        95.3259,
+        90.15068
+      ],
+      "height": [
+        0.01511,
+        2.12776
+      ]
+    },
+    {
+      "name": "am-5879-A: Frame Foot A",
+      "bounds": [
+        46.03692,
+        51.19732,
+        47.90564,
+        53.47932
+      ],
+      "height": [
+        0.01511,
+        2.12776
+      ]
+    },
+    {
+      "name": "am-5876: A-Frame Leg",
+      "bounds": [
+        82.93141,
+        51.6066,
+        94.96964,
+        70.674
+      ],
+      "height": [
+        0.21767,
+        41.39864
+      ]
+    },
+    {
+      "name": "am-5879-B: Frame Foot B",
+      "bounds": [
+        46.03692,
+        87.86868,
+        47.90564,
+        90.15063
+      ],
+      "height": [
+        0.01511,
+        2.12776
+      ]
+    },
+    {
+      "name": "am-5876: A-Frame Leg",
+      "bounds": [
+        46.39319,
+        70.674,
+        58.43141,
+        89.7414
+      ],
+      "height": [
+        0.21767,
+        41.39864
+      ]
+    },
+    {
+      "name": "am-5876: A-Frame Leg",
+      "bounds": [
+        46.39319,
+        51.6066,
+        58.43141,
+        70.674
+      ],
+      "height": [
+        0.21767,
+        41.39864
+      ]
+    },
+    {
+      "name": "am-5884: Flower Backstop",
+      "bounds": [
+        44.53814,
+        139.0706,
+        50.02486,
+        141.12533
+      ],
+      "height": [
+        22.40401,
+        22.65413
+      ]
+    }
+  ],
+  "source": {
+    "onshape": "https://cad.onshape.com/documents/a355e772e3d24813de7852ee/w/f106353168f1f92100b81259/e/95d1e1e442b4138cccaf2d73",
+    "step": "https://ftc-resources.firstinspires.org/ftc/field/field-cad-step",
+    "sha256": "05b35961c7df847741031f00fda73ddd068537f809e92a11b1cd59a94bcc8331",
+    "version": "26-27.2",
+    "coordinateTransform": "field=(CAD.X+70.674,70.674-CAD.Z,CAD.Y)",
+    "clusterMemberMean": [
+      0,
+      7.1874,
+      -5.622
+    ],
+    "sdk": "Vision 12.0.0"
+  }
+}
