@@ -19,6 +19,8 @@
   const samples=s=>s.shot.samples.filter((_,i)=>i%2===0).map(p=>p.slice(0,2));
   const rows=[['LEFT LIMIT',q.left,C.left],['NOMINAL',q.nominalShot,C.robot],['RIGHT LIMIT',q.right,C.right]];
   const target=D.cad.targets.find(t=>t.key===H.target);
+  const setback=q.setbackInches||0;
+  const distance=Math.hypot(...q.center.slice(0,2).map((v,i)=>v-q.nominalShot.release[i]));
   const bandShot=bearing=>{
     const existing=[q.left,q.right,q.nominalShot,q.hiveLeft,q.hiveRight].find(s=>Math.abs(s.bearing-bearing)<1e-7);
     if(existing)return existing;
@@ -65,7 +67,10 @@
   function render(){
     let out=tag('rect',{width:W,height:V,fill:'#101b24'});
     out+=text(40,43,q.title.toUpperCase()+' / TOP VIEW',{'font-size':26,fill:C.ink,'font-weight':650});
-    out+=text(40,73,`Robot center fixed at ${xy(q.robotCenter)} in · Front shooter rotates with robot · ${P.angleDegrees}° launch elevation`,{'font-size':14});
+    const placement=setback
+      ?`Robot moved ${f(setback,0)} in back · Center ${xy(q.robotCenter)} in · Shooter to opening ${f(distance)} in · ${P.angleDegrees}° launch elevation`
+      :`Robot center fixed at ${xy(q.robotCenter)} in · Front shooter rotates with robot · ${P.angleDegrees}° launch elevation`;
+    out+=text(40,73,placement,{'font-size':14});
     for(const [x,color,label,dash] of [[40,C.left,'Left limit',''],[208,C.right,'Right limit',''],[384,C.robot,'Nominal aim','5 4'],[573,C.muted,'Hive-only limits','4 4']]){
       out+=line([x,108],[x+27,108],color,2,dash)+text(x+35,112,label,{'font-size':12,fill:color});
     }
@@ -123,7 +128,7 @@
     out+=text(680,614,`Hive-only bearing: ${f(q.hiveRight.bearing,3)}° to ${f(q.hiveLeft.bearing,3)}°`,{'font-size':12,fill:C.ink});
     out+=text(680,636,`In-field bands: ${q.segments.map(([a,b])=>Math.abs(a-b)<1e-6?`${f(a,3)}°`:`${f(a,3)}°–${f(b,3)}°`).join(' / ')}`,{'font-size':11,fill:C.ink});
     out+=text(680,658,`Total in-field aiming width: ${f(q.angularWidth,3)}° · robot footprint estimated 18 × 18 in`,{'font-size':11});
-    out+=text(680,680,q.segments.length>1?'The gap between bands crosses a wall; reposition before turning through it.':nearlySingle?'Move forward from the wall to allow left/right aiming corrections.':'RPM is optimized separately for each limiting direction.',{'font-size':11});
+    out+=text(680,680,setback?`${f(setback,0)} in farther from the hive than the closest side-view position.`:q.segments.length>1?'The gap between bands crosses a wall; reposition before turning through it.':nearlySingle?'Move forward from the wall to allow left/right aiming corrections.':'RPM is optimized separately for each limiting direction.',{'font-size':11});
     out+=text(680,703,q.cadCheck?'Major hive/frame solids checked at 801 samples before entry.':'Pre-entry CAD solid check pending; aperture limits shown.',{'font-size':10});
     out+=text(680,753,'RedTeleOp uses roll to interpolate its calibrated bearing window.',{'font-size':11});
     out+=text(680,773,'For this red audience cluster: calibration approach = −ftcPose.roll.',{'font-size':11});

@@ -11,6 +11,16 @@ test('cached aiming windows match the current physical inputs and solver source'
   const hash=crypto.createHash('sha256').update(Buffer.concat(names.map(n=>fs.readFileSync(path.join(folder,n+'.js'))))).digest('hex');
   assert.equal(Q.source.signature,hash);assert.equal(Q.source.sha256,H.source.sha256);
 });
+test('near head-on top view moves the whole robot one inch away from the closest side-view position',()=>{
+  const positions=require('../visualizations/shooting/shooting-position-model').calculate(H,P);
+  const q=Q.scenarios.closest;
+  assert.equal(q.setbackInches,1);
+  close(q.nominalShot.release[0],H.centerX);
+  close(q.nominalShot.release[1],positions.closest.releaseY-1);
+  close(q.robotCenter[1],positions.closest.releaseY-1-positions.robotDepth/2);
+  close(Math.hypot(...q.center.slice(0,2).map((v,i)=>v-q.nominalShot.release[i])),positions.closest.distance+1);
+  assert.ok(q.left.turn>8&&q.right.turn< -8);
+});
 test('arbitrary horizontal aim preserves the ballistics and solves the correct mouth-plane intersection',()=>{
   for(const q of Object.values(Q.scenarios))for(const name of ['hiveLeft','hiveRight']){
     const s=q[name],model=E.create(H,s.release,P,s.direction),shot=model.inspect(s.shot.rpm,800);

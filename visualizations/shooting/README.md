@@ -108,12 +108,17 @@ python scripts/extract_corner_sections.py /path/to/field-cad-step.step
 
 ### Top views and left/right aiming limits
 
-The same four positions have separate top views:
+Four separate top views show these positions:
 
-- [Closest head-on](top-closest.html)
+- [Head-on, 1 inch behind the closest position](top-closest.html)
 - [Farthest head-on](top-farthest.html)
 - [Closest corner](top-corner-closest.html)
 - [Farthest corner](top-corner-farthest.html)
+
+The near head-on top view moves the whole robot **1 inch away from the hive**
+relative to the closest side view. Its nominal release-to-opening distance is
+**27.7 inches**, and the robot center is `(57.9324, 18.6305)` inches.
+The closest side view still shows the original geometric limit.
 
 These hold the **robot center fixed**, turn the estimated 18 × 18-inch square,
 and move its front shooter and the camera with that rotation. The solver
@@ -167,6 +172,8 @@ node --test scripts/test_shooting_aim.cjs
 node scripts/export_shooting_trajectory.cjs --top
 ```
 
+Add `--position closest` to the Python check to refresh only the relocated
+head-on view; unchanged trajectories retain their existing checks.
 The Python step uses the same optional OCP environment as the other extractors.
 Run the exporter without `--top` to export all four positions in both views.
 

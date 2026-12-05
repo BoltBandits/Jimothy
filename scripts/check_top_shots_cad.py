@@ -21,7 +21,7 @@ def read_data():
     return json.loads(DESTINATION.read_text().split("window.TOP_SHOTS = ", 1)[1].rstrip(";\n"))
 
 
-def check(step):
+def check(step, position=None):
     from OCP.BRepAdaptor import BRepAdaptor_Curve
     from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeVertex
     from OCP.BRepExtrema import BRepExtrema_DistShapeShape
@@ -77,6 +77,8 @@ def check(step):
     radius = 1.8
     checked_shots = {}
     for key, scenario in data["scenarios"].items():
+        if position is not None and key != position:
+            continue
         checks = {}
         for name in ["left", "right", "nominalShot", "hiveLeft", "hiveRight"]:
             record = scenario[name]
@@ -118,4 +120,7 @@ def check(step):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("step", type=Path)
-    check(parser.parse_args().step)
+    parser.add_argument("--position", choices=["closest", "farthest", "corner-closest", "corner-farthest"],
+                        help="Refresh only this position's solid checks")
+    args = parser.parse_args()
+    check(args.step, args.position)
