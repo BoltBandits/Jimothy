@@ -192,7 +192,7 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
         if (launcher != null) {
             launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                    new PIDFCoefficients(40.0, 0.0, 0.0, 12.5));
+                    new PIDFCoefficients(40.0, 0.0, 0.0, launcherFeedforwardGain()));
             // Full free speed from the motor type in the robot config.
             launcherMaxVelocity = launcher.getMotorType().getMaxRPM()
                     * launcher.getMotorType().getTicksPerRev() / 60.0;
@@ -588,6 +588,10 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
 
     protected double turboShooterFraction() {
         return LAUNCHER_TURBO_SPEED_FRACTION;
+    }
+
+    protected double launcherFeedforwardGain() {
+        return 12.5;
     }
 
     protected String shooterSettingLabel() {

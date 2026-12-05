@@ -4,15 +4,26 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.Range;
+import com.qualcomm.robotcore.util.RobotLog;
 
 /**
  * Big J driver controls under the existing Driver Station OpMode name.
  */
 @TeleOp(name = "Jimothy Upgraded TeleOp", group = "Jimothy")
 public class JimothyUpgradedTeleOp extends BioBuzzStarterbotTeleopV6 {
-    public static final double NORMAL_SHOOTER_FRACTION = 0.432;
-    private static final double GATE_OPEN_POSITION = 0.65;
-    private static final double GATE_CLOSED_POSITION = 0.83;
+    public static final double NORMAL_SHOOTER_FRACTION = 0.47;
+    static final double SHOOTER_FEEDFORWARD_GAIN = 14.0;
+    private static final double SHOOTER_LOG_INTERVAL_SECONDS = 0.025;
+    private static final double SHOOTER_LOG_RECOVERY_SECONDS = 0.5;
+    private double lastGateOpenTime;
+    private double lastShooterLogTime;
+    static final double GATE_OPEN_POSITION = 0.65;
+    static final double GATE_CLOSED_POSITION = 0.85;
+    private static final double GATE_PULSE_SECONDS = 0.25;
+    private static final double MIN_GATE_CLOSED_SECONDS = 0.65;
+    private static final double SHOOTER_READY_FRACTION = 0.98;
+    private static final double SHOOTER_READY_SECONDS = 0.05;
     private static final String FLOWER_SERVO_NAME = "expansion_servo_0";
     private static final double SERVO_Y_POSITION = 0.24;
     private static final double SERVO_X_POSITION = 0.83;
@@ -27,6 +38,10 @@ public class JimothyUpgradedTeleOp extends BioBuzzStarterbotTeleopV6 {
     private boolean lastFlowerUp;
     private String flowerCommand;
     private boolean gateOpen;
+    private boolean lastFlowerLeft;
+    private boolean lastFlowerRight;
+    private double gateChangedAt;
+    private double shooterReadySince;
     private boolean shooterEnabled;
     private boolean intakeEnabled;
     private boolean lastShooterToggle;
@@ -44,10 +59,36 @@ public class JimothyUpgradedTeleOp extends BioBuzzStarterbotTeleopV6 {
         if (turret != null) {
             turret.setPower(0.0);
         }
+        lastFlowerLeft = gamepad2.dpad_left;
+        lastFlowerRight = gamepad2.dpad_right;
         if (leftGate != null) {
             leftGate.setDirection(Servo.Direction.REVERSE);
+            setGatePosition(false);
         }
         gateOpen = false;
+    }
+
+    @Override
+    public void init_loop() {
+        boolean leftPressed = gamepad2.dpad_left && !lastFlowerLeft;
+        boolean rightPressed = gamepad2.dpad_right && !lastFlowerRight;
+        lastFlowerLeft = gamepad2.dpad_left;
+        lastFlowerRight = gamepad2.dpad_right;
+        if (flowerServo != null && leftPressed != rightPressed && !(lastFlowerLeft && lastFlowerRight)) {
+            double position = flowerServo.getPosition();
+            if (Double.isNaN(position)) {
+                position = SERVO_X_POSITION;
+            }
+            flowerServo.setPosition(Range.clip(position + (rightPressed ? 0.01 : -0.01), 0.0, 1.0));
+        }
+        telemetry.addData("Flower arm target", servoPositionLabel(flowerServo));
+        telemetry.addLine("Gamepad 2 D-pad Left/Right adjusts the flower arm position by 0.01.");
+        telemetry.update();
+    }
+
+    @Override
+    protected double launcherFeedforwardGain() {
+        return SHOOTER_FEEDFORWARD_GAIN;
     }
 
     private String servoPositionLabel(Servo servo) {
@@ -61,6 +102,10 @@ public class JimothyUpgradedTeleOp extends BioBuzzStarterbotTeleopV6 {
     @Override
     public void start() {
         super.start();
+        lastGateOpenTime = Double.NEGATIVE_INFINITY;
+        lastShooterLogTime = Double.NEGATIVE_INFINITY;
+        gateChangedAt = Double.NEGATIVE_INFINITY;
+        shooterReadySince = Double.NaN;
         lastFlowerDown = gamepad2.x;
         lastFlowerUp = gamepad2.y;
         flowerCommand = "Waiting for X or Y";
@@ -97,15 +142,61 @@ public class JimothyUpgradedTeleOp extends BioBuzzStarterbotTeleopV6 {
         telemetry.addData("Flower arm target", servoPositionLabel(flowerServo));
         telemetry.addData("Flower arm last command", flowerCommand);
         boolean gateRequested = gamepad2.dpad_up;
-        if (leftGate != null && gateOpen != gateRequested) {
-            gateOpen = gateRequested;
-            setGatePosition(gateOpen);
-        }
+        boolean gateChanged = updateShootingGate(gateRequested);
+        logShooterSpeed(gateChanged);
         telemetry.addData("Gate target", servoPositionLabel(leftGate));
         telemetry.addData("Gate input (gamepad 2 D-pad Up)", gateRequested);
         telemetry.addData("Shooter forward", shouldRunLauncher() ? "On" : "Off");
         telemetry.addData("Intake forward", requestedIntakePower() > 0 ? "On" : "Off");
         telemetry.update();
+    }
+
+    private boolean updateShootingGate(boolean requested) {
+        if (leftGate == null) {
+            return false;
+        }
+
+        double now = getRuntime();
+        boolean enabled = requested && launcher != null && shouldRunLauncher();
+        boolean nextOpen;
+        if (gateOpen) {
+            nextOpen = enabled && now - gateChangedAt < GATE_PULSE_SECONDS;
+        } else {
+            boolean atSpeed = enabled && launcher.getVelocity() >= launcherTargetVelocity * SHOOTER_READY_FRACTION;
+            if (!atSpeed) {
+                shooterReadySince = Double.NaN;
+            } else if (Double.isNaN(shooterReadySince)) {
+                shooterReadySince = now;
+            }
+            nextOpen = now - gateChangedAt >= MIN_GATE_CLOSED_SECONDS
+                    && now - shooterReadySince >= SHOOTER_READY_SECONDS;
+        }
+        if (nextOpen == gateOpen) {
+            return false;
+        }
+        gateOpen = nextOpen;
+        gateChangedAt = now;
+        shooterReadySince = Double.NaN;
+        setGatePosition(gateOpen);
+        return true;
+    }
+
+    private void logShooterSpeed(boolean gateChanged) {
+        double now = getRuntime();
+        if (gateOpen) {
+            lastGateOpenTime = now;
+        }
+        if (launcher == null || (!gateChanged && (now - lastGateOpenTime > SHOOTER_LOG_RECOVERY_SECONDS
+                || now - lastShooterLogTime < SHOOTER_LOG_INTERVAL_SECONDS))) {
+            return;
+        }
+        lastShooterLogTime = now;
+        double actual = launcher.getVelocity();
+        double target = shouldRunLauncher() ? launcherTargetVelocity : 0.0;
+        double rpmPerTickPerSecond = 60.0 / launcher.getMotorType().getTicksPerRev();
+        RobotLog.ii("BigJShooter",
+                "time_s=%.3f gate_open=%b actual_ticks_s=%.0f target_ticks_s=%.0f actual_motor_rpm=%.0f target_motor_rpm=%.0f",
+                now, gateOpen, actual, target, actual * rpmPerTickPerSecond, target * rpmPerTickPerSecond);
     }
 
     private void updateTurret() {
@@ -179,10 +270,10 @@ public class JimothyUpgradedTeleOp extends BioBuzzStarterbotTeleopV6 {
 
     @Override
     protected double requestedIntakePower() {
-        if (gamepad2.left_trigger > INTAKE_TOGGLE_THRESHOLD) {
+        if (!intakeEnabled || gamepad2.left_trigger > INTAKE_TOGGLE_THRESHOLD) {
             return 0.0;
         }
-        return intakeEnabled ? 1.0 : 0.0;
+        return 1.0;
     }
 
     @Override
@@ -193,6 +284,7 @@ public class JimothyUpgradedTeleOp extends BioBuzzStarterbotTeleopV6 {
 
     @Override
     protected String controlsDescription() {
-        return "Gamepad 2: RB/RT toggle shooter/intake, LB/LT stop, D-pad Up gate, X/Y flower, right stick turret";
+        return "Gamepad 2: RB/RT toggle shooter/intake, LB/LT stop, hold D-pad Up for paced shots, "
+                + "X/Y flower, right stick turret";
     }
 }
