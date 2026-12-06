@@ -273,7 +273,7 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
         } else if (gamepad2.left_trigger > 0) {
             windmillPower = leftTriggerWindmillPower(gamepad2.left_trigger);
         } else {
-            windmillPower = 0.0;
+            windmillPower = idleWindmillPower();
         }
         if (windmillServo != null) windmillServo.setPower(windmillPower);
 
@@ -560,6 +560,10 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
 
     protected double shootingWindmillPower() {
         return WINDMILL_CONTINUOUS_POWER;
+    }
+
+    protected double idleWindmillPower() {
+        return 0.0;
     }
 
     protected boolean allowShootingFeed() {

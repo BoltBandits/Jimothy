@@ -20,6 +20,9 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
             -0.16, -0.17, -0.18, -0.19, -0.2025, -0.215, -0.225, -0.235, -0.2425, -0.25
     };
     private static final int DEFAULT_WINDMILL_POWER_INDEX = 4;
+    private static final double IDLE_REVERSE_INTERVAL_SECONDS = 3.0;
+    private static final double IDLE_REVERSE_DURATION_SECONDS = 0.25;
+    private final ElapsedTime idleWindmillTimer = new ElapsedTime();
     private int windmillPowerIndex = DEFAULT_WINDMILL_POWER_INDEX;
     private boolean lastWindmillUp;
     private boolean lastWindmillDown;
@@ -150,6 +153,7 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
 
     @Override
     public void start() {
+        idleWindmillTimer.reset();
         feedBurstId = 0;
         feedWasRunning = false;
         windmillPowerIndex = DEFAULT_WINDMILL_POWER_INDEX;
@@ -161,6 +165,9 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     @Override
     public void loop() {
         updateWindmillFeedPower();
+        if (gamepad2.right_bumper || gamepad2.left_bumper) {
+            idleWindmillTimer.reset();
+        }
         updateOdometry();
         super.loop();
         updateTargetMap();
@@ -284,7 +291,17 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
 
     @Override
     protected double leftTriggerWindmillPower(double trigger) {
-        // In Red/Blue TeleOp the triggers control only the intake.
+        // The trigger controls the intake without interrupting the idle pulse.
+        return idleWindmillPower();
+    }
+
+    @Override
+    protected double idleWindmillPower() {
+        double idleSeconds = idleWindmillTimer.seconds();
+        if (idleSeconds >= IDLE_REVERSE_INTERVAL_SECONDS
+                && idleSeconds % IDLE_REVERSE_INTERVAL_SECONDS < IDLE_REVERSE_DURATION_SECONDS) {
+            return leftBumperWindmillPower();
+        }
         return 0.0;
     }
 
