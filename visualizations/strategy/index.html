@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jimothee strategy · Accuracy first</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="view.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Strategy links"><div><a href="../engineering/index.html">Engineering process</a><a href="../shooting-comparison/index.html">Shooting results</a></div><div><a href="shooting-strategy.png" download>Save strategy PNG</a><a href="shooting-strategy.svg" download>Save strategy SVG</a></div></nav>
+    <figure class="poster">
+      <img src="shooting-strategy.svg" width="1600" height="1370" alt="Jimothee strategy: accuracy first. Our goal is accurate shooting from anywhere on the field. Four existing robot positions and a side-view trajectory illustrate how the shot changes. Closed-loop control uses odometry, AprilTag camera data and measured wheel RPM: measure, correct, check readiness, release and recover, then measure again. Shooting speed must never come at the cost of accuracy. Team-reported four-ball success was 92% for Jimothy after lowering windmill speed and 25% for BigJ.">
+      <figcaption>Our strategy is to use feedback to make each shot repeatable, then increase firing speed while preserving accuracy. “Shoot from anywhere” is the goal we build toward through calibration and field tests at reachable positions with a usable view of the target.</figcaption>
+    </figure>
+
+    <section class="section" aria-labelledby="feedback-heading">
+      <p class="eyebrow">Measure → correct → confirm → shoot → measure again</p>
+      <h1 id="feedback-heading">Three measurements. One coordinated shot.</h1>
+      <p class="intro">Advanced closed-loop control means continually comparing what we want the robot to do with what the sensors say it is doing, then correcting the difference. As position, aiming error or wheel speed changes, the next shot must adapt.</p>
+      <div class="sensors">
+        <article><span class="sensor-number">01 / ODOMETRY</span><h2>Know where we are</h2><p>Track position and heading as the robot moves. Use that field context to approach the hive, estimate the shot direction, and recognize when we need to reposition for room to aim.</p></article>
+        <article><span class="sensor-number">02 / CAMERA</span><h2>See the actual target</h2><p>Use AprilTag distance and bearing to refine range and aim. Tag yaw and roll describe the approach in the camera frame and help interpret the calibrated aiming window.</p></article>
+        <article><span class="sensor-number">03 / WHEEL RPM</span><h2>Control the release speed</h2><p>Select a calibrated wheel-speed target for the shot and regulate against measured RPM. Check that speed has settled before feeding, then measure the drop and recovery after each ball.</p></article>
+      </div>
+      <p class="principle">The release policy follows readiness: a valid target, aim inside the calibrated window, and wheel RPM settled at its target. If a condition changes, correct it before the next ball.</p>
+    </section>
+
+    <section class="section geometry" aria-labelledby="geometry-heading">
+      <p class="eyebrow">Our existing shooting visualizations</p>
+      <h2 id="geometry-heading">Different positions need different shooting solutions.</h2>
+      <p class="intro">Explore the same four positions in top and side views. The top views connect robot heading to the left/right entry limits and predicted AprilTag pose. The side views show the flight, camera-to-tag line, and lower/upper speed limits for entering the hive.</p>
+      <div class="controls">
+        <div><label for="position">Shooting position</label><select id="position"><option value="closest">Head-on · near the closest position</option><option value="farthest">Farthest head-on</option><option value="corner-closest">Closest corner facing the hive</option><option value="corner-farthest" selected>Farthest corner facing the hive</option></select></div>
+        <div class="view-buttons" role="group" aria-label="Diagram view"><button type="button" data-view="top" aria-pressed="true">Top view · aim</button><button type="button" data-view="side" aria-pressed="false">Side view · flight</button></div>
+      </div>
+      <figure class="geometry-figure">
+        <img id="position-diagram" src="../shooting/top-corner-farthest.svg" width="1200" height="850" alt="Farthest corner top view: robot position, left and right trajectory limits, and predicted AprilTag yaw, roll and bearing.">
+        <figcaption><strong id="position-title">Farthest corner facing the hive</strong><p id="position-explanation">A longer diagonal shot changes both required wheel speed and tag pose. The wall limits rotation in one direction; repositioning can create room for aiming corrections.</p><p id="view-explanation">Top-view paths bound full-ball entry through the opening. Solid limits also keep the robot inside the field. The camera table relates those directions to predicted AprilTag yaw, roll and bearing.</p><a id="open-position" href="../shooting/top-corner-farthest.html">Open the full top view →</a></figcaption>
+      </figure>
+      <p class="model-note">These are ideal geometry examples, with a fixed 72° launch elevation and an estimated 18 × 18 in robot footprint. They illustrate entry constraints; field testing determines practical aiming margins and RPM. Yaw and roll are camera-frame tag angles; field bearing is the direction on the floor.</p>
+      <noscript><p>Open the <a href="../shooting/top-closest.html">near head-on</a>, <a href="../shooting/top-farthest.html">farthest head-on</a>, <a href="../shooting/top-corner-closest.html">closest corner</a>, or <a href="../shooting/top-corner-farthest.html">farthest corner</a> diagrams directly to see all positions and their linked side views.</p></noscript>
+    </section>
+
+    <section class="section accuracy" aria-labelledby="accuracy-heading">
+      <p class="eyebrow">Accuracy sets the pace</p>
+      <h2 id="accuracy-heading">Shooting accuracy matters more than shooting speed.</h2>
+      <p class="intro">BigJ fires much faster, but wheel-speed drops make successive balls leave at different speeds. We observed about 200 ms for recovery and could not consistently pace its trigger/release mechanisms. Lowering Jimothy’s windmill speed gave the shooter more recovery time and improved consistency.</p>
+      <div class="results"><div><span>Jimothy · 4 balls</span><strong>92%</strong><p>After reducing windmill speed</p></div><div><span>BigJ · 4 balls</span><strong>25%</strong><p>Much faster firing, but inconsistent speed</p></div></div>
+      <p>These success rates and recovery time are team reports; the RPM recordings and success tables are separate evidence. Use field tests to measure scoring accuracy and successful shots over time, and raise the feed rate only when accuracy is maintained.</p>
+      <a href="../shooting-comparison/index.html">See RPM graphs, all success rates and measurement sources →</a>
+      <p class="takeaway">Shooting speed must never come at the cost of accuracy.</p>
+    </section>
+    <footer><a href="../shooting/README.md">Shooting geometry, calibration assumptions and sources</a><span>Strategy describes our intended control and release policy; full-field coverage is a development goal.</span></footer>
+  </main>
+</body>
+</html>

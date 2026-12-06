@@ -3,6 +3,14 @@
 This workspace is a full FTC SDK Android Studio project plus local helper
 scripts for working with the Control Hub.
 
+## Shooting strategy
+
+The [Jimothee strategy visualization](visualizations/strategy/index.html) explains
+how odometry, AprilTag camera data and measured wheel RPM support closed-loop
+aiming and shot readiness. Accuracy takes priority over firing speed, with
+accurate shooting across the field as the goal. It reuses our existing top and
+side shooting diagrams and includes standalone PNG and SVG exports.
+
 ## Engineering process
 
 The [Jimothee engineering loop](visualizations/engineering/index.html) shows

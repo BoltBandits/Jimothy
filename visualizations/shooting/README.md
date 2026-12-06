@@ -3,6 +3,11 @@
 Open [the closest head-on shot](trajectory-closest.html) directly in a browser. Everything runs locally;
 there are no packages or server needed for viewing.
 
+The [shooting strategy visualization](../strategy/index.html) brings these
+top and side views together with our odometry, camera and RPM feedback strategy.
+It prioritizes accuracy over firing speed and treats accurate full-field shooting
+as a goal to validate through calibration and field tests. PNG/SVG exports are included.
+
 The defaults use the team's reported **12 in camera height** and **45° upward
 pitch**. Camera forward/left offsets default to zero and can be adjusted. Camera
 mounting yaw and roll are assumed zero. Click or drag on the map, or focus the
