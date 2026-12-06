@@ -1,0 +1,143 @@
+{
+  "title": "Shooting performance: Jimothy vs BigJ",
+  "success": {
+    "kind": "approximate_team_report",
+    "reported_date": "2026-12-06",
+    "jimothy_condition": "After lowering the windmill speed",
+    "bigj_bursts": [
+      {
+        "balls": 1,
+        "success_percent": 92
+      },
+      {
+        "balls": 2,
+        "success_percent": 63
+      },
+      {
+        "balls": 3,
+        "success_percent": 46
+      },
+      {
+        "balls": 4,
+        "success_percent": 25
+      }
+    ],
+    "attempt_counts": null,
+    "note": "Per-burst rates supplied by the team supersede the earlier approximate overall estimates. Exact attempt counts were not supplied for either robot.",
+    "jimothy_bursts": [
+      {
+        "balls": 1,
+        "success_percent": 98
+      },
+      {
+        "balls": 2,
+        "success_percent": 95
+      },
+      {
+        "balls": 3,
+        "success_percent": 93
+      },
+      {
+        "balls": 4,
+        "success_percent": 92
+      }
+    ]
+  },
+  "jimothy_rpm": {
+    "kind": "recorded_encoder_velocity_burst_windows",
+    "sources": [
+      {
+        "source": "visualizations/red-blue-teleop-repeat-bursts.log",
+        "source_commit": "fbebc8dc619418133c524612caab7a6bd99da2c7",
+        "feed_intervals_s": [
+          [
+            20.055,
+            23.008
+          ],
+          [
+            54.338,
+            57.67
+          ]
+        ]
+      },
+      {
+        "source": "visualizations/red-blue-teleop-third-pair.log",
+        "source_commit": "fbebc8dc619418133c524612caab7a6bd99da2c7",
+        "feed_intervals_s": [
+          [
+            249.89,
+            252.263
+          ],
+          [
+            356.258,
+            358.747
+          ]
+        ]
+      }
+    ],
+    "reference_plot": "visualizations/red-blue-teleop-repeat-rpm.png",
+    "encoder_velocity_field": "actual",
+    "target_velocity_field": "target",
+    "time_field": "time_s",
+    "feed_field": "feed",
+    "pre_feed_seconds": 0.5,
+    "post_feed_seconds": 0.8,
+    "display_bursts": 4,
+    "ball_count_per_burst": null,
+    "windmill_power_while_feeding": -0.25,
+    "note": "Four distinct recorded feed intervals are displayed as Burst 1–4 in a 2×2 layout. Each includes the available samples from 0.5 seconds before feed starts through 0.8 seconds after it stops. Each time axis is aligned to its own feed request. Ball counts and scoring outcomes are not logged; the success table is a separate team report."
+  },
+  "bigj_rpm": {
+    "kind": "recorded_motor_rpm_traces",
+    "source": "visualizations/bigj-fixed-target-1-to-4-balls.png",
+    "source_commit": "3d31eb879eca3dac6b1153dec76b68d98209b12d",
+    "local_source": "bigj-fixed-target-1-to-4-balls.png",
+    "target_logged_rpm": 28,
+    "bursts": [
+      {
+        "balls": 1,
+        "minimum_logged_rpm": 27
+      },
+      {
+        "balls": 2,
+        "minimum_logged_rpm": 25
+      },
+      {
+        "balls": 3,
+        "minimum_logged_rpm": 24
+      },
+      {
+        "balls": 4,
+        "minimum_logged_rpm": 23
+      }
+    ],
+    "note": "Original plot interiors and timing are preserved. Speed axes normalize the logged motor-RPM values to wheel RPM with the factor 2786/28 = 99.5. Raw timestamped samples were not included with the source PNG."
+  },
+  "feeding_observations": {
+    "kind": "team_report",
+    "reported_date": "2026-12-06",
+    "bigj_recovery_ms_approx": 200,
+    "bigj": "BigJ shoots much faster. Wheel RPM drops during shooting, so balls released before recovery leave at different speeds and shooting becomes unreliable. The team could not consistently pace the trigger/release mechanisms to allow recovery.",
+    "jimothy": "After reducing windmill speed, Jimothy’s team-reported success rates were 98%, 95%, 93%, and 92% for one through four balls.",
+    "note": "The approximately 200 ms recovery time is a team observation; it is not calculated from the plotted multi-ball bursts."
+  },
+  "rpm_display": {
+    "kind": "encoder_derived_wheel_rpm",
+    "label": "Measured RPM",
+    "conversion_applied": true,
+    "encoder_ticks_per_wheel_revolution": 28,
+    "configured_encoder_ticks_per_motor_revolution": 2786,
+    "jimothy_formula": "wheel_rpm = actual_ticks_per_second * 60 / 28",
+    "jimothy_input_field": "actual",
+    "bigj_formula": "wheel_rpm = plotted_motor_rpm * 2786 / 28",
+    "bigj_logged_rpm_multiplier": 99.5,
+    "assumptions": "Use 28 encoder ticks per flywheel revolution for both robots, matching the newly supplied Jimothy flywheel plots. BigJ uses the same configured goBILDA 5202 logger conversion (2786 ticks/rev). Physical wheel coupling for BigJ remains assumed.",
+    "sources": [
+      "visualizations/jimothy-latest-four-ball-rpm.png",
+      "starter_bot.xml",
+      "FTC Hardware 12.0.0: com.qualcomm.hardware.motors.GoBILDA5202Series @MotorType(ticksPerRev=2786.0, gearing=99.5)"
+    ],
+    "precision": "Jimothy uses logged encoder ticks/s directly. BigJ is converted from the rounded integer motor-RPM trace in the source PNG, so converted values retain that limited precision.",
+    "note": "Measured RPM is the requested graph label. Values are encoder-derived wheel-speed estimates using the documented assumptions, not independent tachometer measurements."
+  }
+}

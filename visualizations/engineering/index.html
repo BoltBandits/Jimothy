@@ -29,6 +29,7 @@
     th{background:#e8f5f1;color:#087f83;font-size:15px}td{color:#536b76;border-top:1px solid #e0e7e2}td strong{display:block;margin-bottom:5px;color:#183340}
     .example-note{margin:0;color:#536b76}.worked-example{padding:24px 28px;background:#e8f5f1;border-radius:12px}.worked-example h2{font-size:22px}.worked-example p{margin:0}.worked-example p+p{margin-top:12px}
     .takeaway{margin:26px 0 0;font-size:19px;font-weight:650;color:#087f83}
+    .shooting-results{margin:42px 0}.shooting-results h2{margin-bottom:10px}.shooting-results>p{max-width:1100px;line-height:1.7;color:#536b76}.shooting-results img{margin:18px 0}.shooting-results .result-links{display:flex;flex-wrap:wrap;gap:10px}
     @media(max-width:760px){.steps{grid-template-columns:1fr}.explanation{padding:26px 20px}h1{font-size:28px}.worked-example{padding:20px}}
     @media(max-width:600px){main{padding:16px 10px}nav{align-items:flex-start}nav div{flex-wrap:wrap;justify-content:flex-end}a{padding:8px 10px}figcaption{padding:0 8px}.explanation{margin-top:30px}.step{padding:20px}}
     @media print{body{background:#fff}main{padding:0;max-width:none}nav,figcaption{display:none}img{box-shadow:none;border-radius:0}.explanation{break-before:page;margin:0;padding:20px 0;border:0}.step,.worked-example,tr{break-inside:avoid}.examples{overflow:visible}table{min-width:0}@page{size:landscape;margin:8mm}}
@@ -41,6 +42,15 @@
       <img src="engineering-loop.svg" width="1600" height="1160" alt="AI speeds up Jimothee’s engineering loop: 1. Analyze data. 2. Iterate. 3. Build and deploy. 4. Run and measure. Laptop tools: Codex, Android Studio, Pedro Pathing, adb, and GitHub. Field measurements: odometry; camera feeds including AprilTag distance, bearing angle, yaw and roll; wheel RPM; and shooting success rate. Shorter cycle time means more field tests and faster improvement.">
       <figcaption>Our cycle is: 1. Analyze data; 2. Iterate; 3. Build and deploy; 4. Run and measure. Codex helps us interpret results and iterate on code faster, GitHub tracks and shares our changes, Pedro Pathing helps us refine autonomous paths, Android Studio builds the app, and adb deploys it. We collect odometry, camera feeds with AprilTag distance, bearing angle, yaw and roll, wheel RPM, and shooting success rate to measure whether each change improved performance.</figcaption>
     </figure>
+    <section class="shooting-results" id="shooting-results" aria-labelledby="shooting-heading">
+      <p class="eyebrow">A field example of the iteration loop</p>
+      <h2 id="shooting-heading">Shooting performance: Jimothy vs BigJ</h2>
+      <p>For one through four balls, the team reports <strong>Jimothy success rates of 98%, 95%, 93%, and 92% after lowering windmill speed</strong>, versus <strong>BigJ rates of 92%, 63%, 46%, and 25%</strong>. Each robot has its own table below the RPM plot area.</p>
+      <img src="../shooting-comparison/shooting-comparison.svg" width="1800" height="1300" alt="Jimothy on the left with four distinct recorded burst graphs normalized to wheel RPM and shooting success of 98%, 95%, 93%, and 92% for one through four balls. BigJ on the right with four RPM time plots normalized to wheel speed and success of 92%, 63%, 46%, and 25%. BigJ needs approximately 200 milliseconds to recover wheel speed.">
+      <p><strong>BigJ shoots much faster, but wheel RPM drops while shooting.</strong> Balls released before speed recovers leave at different speeds and follow different trajectories, making shots unreliable. We observed approximately <strong>200 ms for the wheel to recover</strong>, but could not consistently pace the trigger/release mechanisms to give it that time. Reducing Jimothy’s windmill speed slowed feeding and improved shooting success.</p>
+      <p>The rates and recovery time are team reports. All graphs are labeled “Measured RPM” and normalized to wheel speed using 28 encoder ticks per wheel revolution; the comparison page documents the conversion assumptions. Jimothy’s four panels use distinct feed intervals from the repeat-burst and third-pair logs; their Burst 1–4 labels identify separate runs with unrecorded ball counts. BigJ’s four panels preserve its recorded one- through four-ball trace shapes and timing.</p>
+      <div class="result-links"><a href="../shooting-comparison/index.html">View comparison and sources</a><a href="../shooting-comparison/shooting-comparison.png" download>Save comparison PNG</a><a href="../shooting-comparison/shooting-comparison.svg" download>Save comparison SVG</a></div>
+    </section>
     <section class="explanation" aria-labelledby="process-heading">
       <p class="eyebrow">From field data to the next improvement</p>
       <h1 id="process-heading">How our engineering loop works</h1>

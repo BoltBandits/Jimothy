@@ -9,6 +9,12 @@ The [Jimothee engineering loop](visualizations/engineering/index.html) shows
 how we use AI to move faster from field data to code changes, deployment, and
 measured results. PNG and editable SVG versions are included.
 
+The [Jimothy vs BigJ shooting comparison](visualizations/shooting-comparison/index.html)
+shows per-burst shooting success: Jimothy 98%, 95%, 93%, and 92% after lowering
+windmill speed, versus BigJ 92%, 63%, 46%, and 25% for one through four balls.
+It includes RPM time plots normalized to wheel speed for both robots and explains
+BigJ's speed recovery and release-timing difficulty.
+
 ## Shooting area visualization
 
 The shooting diagrams use the BIOBUZZ field CAD and the team’s launch geometry.

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Shooting performance · Jimothy vs BigJ</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#eeefeb;color:#183340;font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1664px;padding:26px 32px;margin:auto}nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin-bottom:20px}nav div{display:flex;flex-wrap:wrap;gap:10px}a{color:#087f83}nav a{padding:7px 14px;border:1px solid #b8cbc9;border-radius:8px;text-decoration:none;background:#fbfaf7}figure{margin:0}img{display:block;width:100%;height:auto;border-radius:14px}figcaption{max-width:1140px;margin:20px auto;color:#536b76}.context{max-width:1140px;margin:30px auto;background:#fbfaf7;padding:32px;border-radius:14px}h1{font-size:30px;line-height:1.25;margin:0 0 16px}h2{font-size:23px;margin:26px 0 12px}p{margin:0 0 16px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:420px;text-align:left}th,td{padding:12px 16px;border-bottom:1px solid #dde5e0}thead th{background:#e8f5f1;color:#087f83}caption{text-align:left;font-weight:650;margin-bottom:12px}details{margin-top:28px}summary{cursor:pointer;font-weight:650}details img{margin-top:18px}small{color:#536b76}.recovery{background:#e8f5f1;border-left:4px solid #087f83;border-radius:8px;padding:22px;margin:24px 0}.recovery p:last-child{margin:0}@media(max-width:600px){main{padding:16px 10px}.context{padding:24px 20px}h1{font-size:26px}}@media print{body{background:#fff}main{padding:0}nav{display:none}.context{break-before:page}@page{size:landscape;margin:8mm}}
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Comparison links"><a href="../engineering/index.html#shooting-results">Engineering process</a><div><a href="shooting-comparison.png" download>Save PNG</a><a href="shooting-comparison.svg" download>Save SVG</a><a href="comparison-data.json" download>Source data</a></div></nav>
+    <figure>
+      <img src="shooting-comparison.svg" width="1800" height="1300" alt="Four distinct Jimothy burst graphs on the left and four BigJ graphs on the right, all labeled Measured RPM and normalized to wheel speed. Success tables for one through four balls: Jimothy 98%, 95%, 93%, 92%; BigJ 92%, 63%, 46%, 25%. BigJ shoots faster, but the wheel needs approximately 200 milliseconds to recover and release timing could not consistently wait for recovery.">
+      <figcaption>Jimothy is on the left and BigJ is on the right, with graphs labeled “Measured RPM” and matching shooting-success tables. All eight graphs use wheel RPM and retain the recorded timing. Each robot has a matching 2×2 graph layout.</figcaption>
+    </figure>
+    <section class="context" aria-labelledby="results-heading">
+      <h1 id="results-heading">Slower feeding made Jimothy more reliable</h1>
+      <p>After lowering Jimothy’s windmill speed, shooting success stayed high as the burst grew from one to four balls. BigJ shoots much faster, but its success rate falls sharply on longer bursts. The table uses the team’s latest per-burst results, replacing the earlier overall estimates.</p>
+      <div class="table-wrap" role="region" aria-label="Shooting success comparison" tabindex="0"><table>
+        <caption>Team-reported shooting success by burst size</caption>
+        <thead><tr><th scope="col">Balls in burst</th><th scope="col">Jimothy</th><th scope="col">BigJ</th></tr></thead>
+        <tbody><tr><th scope="row">1 ball</th><td>98%</td><td>92%</td></tr><tr><th scope="row">2 balls</th><td>95%</td><td>63%</td></tr><tr><th scope="row">3 balls</th><td>93%</td><td>46%</td></tr><tr><th scope="row">4 balls</th><td>92%</td><td>25%</td></tr></tbody>
+      </table></div>
+      <div class="recovery">
+        <h2>BigJ needs about 200 ms to recover its wheel speed</h2>
+        <p>Each shot takes energy from the wheel and its RPM drops. If the next ball is released before the wheel recovers, it leaves at a different speed and follows a different trajectory. That makes shooting unreliable even though BigJ can fire much faster.</p>
+        <p>We observed approximately <strong>200 milliseconds for the wheel to recover</strong>, but <strong>we could not consistently pace the trigger/release mechanisms</strong> to give it that recovery time. Reducing Jimothy’s windmill speed slowed its feeding and improved its shooting success.</p>
+      </div>
+      <h2>Measured RPM over time</h2>
+      <p><strong>Jimothy:</strong> the four left panels show four distinct recorded feed intervals, labeled Burst 1–4. The first two come from the repeat-burst recording shown in your reference diagram; the next two come from the third-pair recording. Each graph includes up to 0.5 seconds before feeding and 0.8 seconds after, with time zero at its own feed request. Green shading marks feeding, the solid line shows wheel RPM, and the dashed line shows the target of about 2,886 RPM. The recordings do not label ball counts or scoring outcomes, so Burst 1–4 are separate runs, not one- through four-ball tests.</p>
+      <p><strong>BigJ:</strong> the four panels preserve the recorded trace shapes during the 1-, 2-, 3-, and 4-ball tests and normalize their vertical axes to wheel RPM. Blue shading shows the gate-open command; the dashed line shows the target of about 2,786 RPM. The plotted minima are about 2,687, 2,488, 2,388, and 2,289 RPM respectively. Raw timestamped samples were not included with the source plots.</p>
+      <p>Both sides are labeled <strong>Measured RPM</strong> and use the same wheel-speed range of 2,250–3,050 RPM. The success tables are separate team reports; these recordings were not matched for distance, target speed, ball count, or battery conditions.</p>
+      <p><small>The success rates and approximately 200 ms recovery time are team reports from December 6, 2026. The recovery time was not calculated from these multi-ball plot images. Exact shot counts and matching distance, angle, and battery conditions were not supplied.</small></p>
+      <details><summary>Encoder conversion and recorded sources</summary>
+        <p>The display uses <strong>28 encoder ticks per wheel revolution</strong>, matching the newly supplied Jimothy flywheel plots. Jimothy wheel RPM = recorded ticks/s × 60 ÷ 28. BigJ’s source logger uses 2,786 configured ticks/rev, so its plotted motor-RPM values are multiplied by 2,786 ÷ 28 = <strong>99.5</strong>.</p>
+        <p>These are encoder-derived wheel-speed estimates using the stated assumptions, rather than independent tachometer measurements. Applying 28 ticks per wheel revolution to BigJ assumes the same wheel coupling. BigJ’s source graph stores rounded motor-RPM values, so the normalized values retain that limited precision. The graph label is “Measured RPM.”</p>
+        <p><a href="bigj-fixed-target-1-to-4-balls.png" download>Download the original BigJ logger-scale plot</a>.</p>
+        <p><small>Recorded plot: <a href="https://github.com/BoltBandits/Jimothy/blob/3d31eb879eca3dac6b1153dec76b68d98209b12d/visualizations/bigj-fixed-target-1-to-4-balls.png">BigJ branch, commit 3d31eb8</a>. Jimothy measurements: <a href="../red-blue-teleop-repeat-bursts.log">repeat-burst log</a> and <a href="../red-blue-teleop-third-pair.log">third-pair log</a>, from commit fbebc8d. Reference diagram: <a href="../red-blue-teleop-repeat-rpm.png">original repeat-burst plot</a>. Structured rates, observations, and provenance: <a href="comparison-data.json">source data</a>.</small></p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>
