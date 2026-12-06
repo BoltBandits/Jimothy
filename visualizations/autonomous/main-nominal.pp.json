@@ -1,16 +1,23 @@
 {
   "version": "2.0.0",
+  "timestamp": "2026-12-06T18:41:00.401Z",
   "startPoint": {
     "x": 55.9219,
     "y": 7.7305,
-    "headingDeg": 270,
-    "locked": false
+    "locked": false,
+    "headingDeg": 270
   },
   "lines": [
     {
-      "kind": "atomic",
       "id": "main-nominal-3",
+      "color": "#c4a1ff",
       "name": "First intake approach (Bezier)",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
       "endPoint": {
         "x": 8.5419,
         "y": 17.4305
@@ -29,18 +36,18 @@
         "type": "linear",
         "startDeg": 270,
         "endDeg": 272.7
-      },
-      "color": "#c4a1ff",
+      }
+    },
+    {
+      "id": "main-nominal-5",
+      "color": "#92db72",
+      "name": "Intake forward nudge (nominal)",
       "locked": false,
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
-    },
-    {
+      "waitAfterName": "",
       "kind": "atomic",
-      "id": "main-nominal-5",
-      "name": "Intake forward nudge (nominal)",
       "endPoint": {
         "x": 9.107177,
         "y": 5.443822
@@ -49,38 +56,18 @@
       "heading": {
         "type": "constant",
         "degrees": 272.7
-      },
-      "color": "#92db72",
-      "locked": false,
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": ""
+      }
     },
     {
-      "kind": "atomic",
       "id": "main-nominal-6",
-      "name": "Clearance: back and left",
-      "endPoint": {
-        "x": 14.864984,
-        "y": 10.72091
-      },
-      "controlPoints": [],
-      "heading": {
-        "type": "constant",
-        "degrees": 270.0
-      },
       "color": "#ffb45d",
+      "name": "Clearance: back and left",
       "locked": false,
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
-    },
-    {
+      "waitAfterName": "",
       "kind": "atomic",
-      "id": "main-nominal-7",
-      "name": "CCW half-turn: part 1/2 (in place)",
       "endPoint": {
         "x": 14.864984,
         "y": 10.72091
@@ -88,68 +75,78 @@
       "controlPoints": [],
       "heading": {
         "type": "constant",
-        "degrees": 0.0
-      },
-      "color": "#5fe0cf",
-      "locked": false,
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": ""
+        "degrees": 270
+      }
     },
     {
-      "kind": "atomic",
-      "id": "main-nominal-8",
-      "name": "CCW half-turn: part 2/2 (in place)",
-      "endPoint": {
-        "x": 14.864984,
-        "y": 10.72091
-      },
-      "controlPoints": [],
-      "heading": {
-        "type": "constant",
-        "degrees": 90.0
-      },
-      "color": "#c4a1ff",
-      "locked": false,
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": ""
-    },
-    {
-      "kind": "atomic",
       "id": "main-nominal-9",
-      "name": "Second intake approach (Bezier)",
+      "color": "#ff7698",
+      "name": "Second intake approach: clearance segment (no turn yet)",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 25.407897427596687,
+        "y": 41.18884211988771
+      },
+      "controlPoints": [
+        {
+          "x": 18.598141536349544,
+          "y": 20.958317798384464
+        },
+        {
+          "x": 23.376012175638465,
+          "y": 30.899178110405103
+        }
+      ],
+      "heading": {
+        "type": "constant",
+        "degrees": 270
+      }
+    },
+    {
+      "id": "main-nominal-9-linear-heading",
+      "color": "#5fe0cf",
+      "name": "Second intake approach: linear heading while moving (preview only)",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
       "endPoint": {
         "x": 40.5419,
         "y": 128.8005
       },
       "controlPoints": [
         {
-          "x": 29.79761414539817,
-          "y": 51.67054119353786
+          "x": 32.38792818347136,
+          "y": 69.2941622733355
         },
         {
-          "x": 15.45815393782637,
-          "y": 91.41291260525455
+          "x": 21.72909045336978,
+          "y": 100.75980945394092
         }
       ],
       "heading": {
-        "type": "constant",
-        "degrees": 100
-      },
-      "color": "#ff7698",
+        "type": "linear",
+        "startDeg": 270,
+        "endDeg": 100
+      }
+    },
+    {
+      "id": "main-nominal-10",
+      "color": "#92db72",
+      "name": "Shift right for second shot",
       "locked": false,
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
-    },
-    {
+      "waitAfterName": "",
       "kind": "atomic",
-      "id": "main-nominal-10",
-      "name": "Shift right for second shot",
       "endPoint": {
         "x": 42.511516,
         "y": 129.147796
@@ -157,19 +154,19 @@
       "controlPoints": [],
       "heading": {
         "type": "constant",
-        "degrees": 100.0
-      },
-      "color": "#92db72",
+        "degrees": 100
+      }
+    },
+    {
+      "id": "main-nominal-13",
+      "color": "#c4a1ff",
+      "name": "Back away after second shot",
       "locked": false,
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
-    },
-    {
+      "waitAfterName": "",
       "kind": "atomic",
-      "id": "main-nominal-13",
-      "name": "Back away after second shot",
       "endPoint": {
         "x": 44.247997,
         "y": 119.299719
@@ -177,19 +174,19 @@
       "controlPoints": [],
       "heading": {
         "type": "constant",
-        "degrees": 100.0
-      },
-      "color": "#c4a1ff",
+        "degrees": 100
+      }
+    },
+    {
+      "id": "main-nominal-15",
+      "color": "#92db72",
+      "name": "Collect: forward and left",
       "locked": false,
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
-    },
-    {
+      "waitAfterName": "",
       "kind": "atomic",
-      "id": "main-nominal-15",
-      "name": "Collect: forward and left",
       "endPoint": {
         "x": 41.526708,
         "y": 128.974148
@@ -197,19 +194,19 @@
       "controlPoints": [],
       "heading": {
         "type": "constant",
-        "degrees": 100.0
-      },
-      "color": "#92db72",
+        "degrees": 100
+      }
+    },
+    {
+      "id": "main-nominal-17",
+      "color": "#5fe0cf",
+      "name": "Final intake reverse nudge (nominal)",
       "locked": false,
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
-    },
-    {
+      "waitAfterName": "",
       "kind": "atomic",
-      "id": "main-nominal-17",
-      "name": "Final intake reverse nudge (nominal)",
       "endPoint": {
         "x": 42.047652,
         "y": 126.019725
@@ -217,19 +214,19 @@
       "controlPoints": [],
       "heading": {
         "type": "constant",
-        "degrees": 100.0
-      },
-      "color": "#5fe0cf",
+        "degrees": 100
+      }
+    },
+    {
+      "id": "main-nominal-18",
+      "color": "#c4a1ff",
+      "name": "Final intake forward nudge (nominal)",
       "locked": false,
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
-    },
-    {
+      "waitAfterName": "",
       "kind": "atomic",
-      "id": "main-nominal-18",
-      "name": "Final intake forward nudge (nominal)",
       "endPoint": {
         "x": 41.526708,
         "y": 128.974148
@@ -237,54 +234,33 @@
       "controlPoints": [],
       "heading": {
         "type": "constant",
-        "degrees": 100.0
-      },
-      "color": "#c4a1ff",
+        "degrees": 100
+      }
+    },
+    {
+      "id": "main-nominal-20",
+      "color": "#92db72",
+      "name": "Absolute final park target",
       "locked": false,
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
       "waitBeforeName": "",
-      "waitAfterName": ""
-    },
-    {
+      "waitAfterName": "",
       "kind": "atomic",
-      "id": "main-nominal-20",
-      "name": "Absolute final park target",
       "endPoint": {
         "x": 8.1919,
         "y": 117.6605
       },
-      "controlPoints": [],
+      "controlPoints": [
+        {
+          "x": 10.669468177090508,
+          "y": 139.18023473803018
+        }
+      ],
       "heading": {
         "type": "constant",
-        "degrees": 0.0
-      },
-      "color": "#92db72",
-      "locked": false,
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": ""
-    },
-    {
-      "kind": "atomic",
-      "id": "main-nominal-21",
-      "name": "Back away after park",
-      "endPoint": {
-        "x": 3.1919,
-        "y": 117.6605
-      },
-      "controlPoints": [],
-      "heading": {
-        "type": "constant",
-        "degrees": 0.0
-      },
-      "color": "#ffb45d",
-      "locked": false,
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": ""
+        "degrees": 100
+      }
     }
   ],
   "shapes": [],
@@ -321,15 +297,11 @@
     },
     {
       "kind": "path",
-      "lineId": "main-nominal-7"
-    },
-    {
-      "kind": "path",
-      "lineId": "main-nominal-8"
-    },
-    {
-      "kind": "path",
       "lineId": "main-nominal-9"
+    },
+    {
+      "kind": "path",
+      "lineId": "main-nominal-9-linear-heading"
     },
     {
       "kind": "path",
@@ -384,12 +356,21 @@
     {
       "kind": "path",
       "lineId": "main-nominal-20"
-    },
-    {
-      "kind": "path",
-      "lineId": "main-nominal-21"
     }
   ],
   "fieldPoints": [],
+  "robot": {
+    "forwardVelocity": 75,
+    "strafeVelocity": 65,
+    "aVelocity": 3.141592653589793,
+    "kFriction": 0.1,
+    "rLength": 16,
+    "rWidth": 16,
+    "drivetrainOffsetX": 0,
+    "drivetrainOffsetY": 0,
+    "safetyMargin": 1,
+    "maxAcceleration": 50,
+    "maxDeceleration": 50
+  },
   "activePaths": []
 }

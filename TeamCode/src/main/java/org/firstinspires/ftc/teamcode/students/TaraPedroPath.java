@@ -110,7 +110,7 @@ public class TaraPedroPath extends LinearOpMode {
             telemetry.update();
             if (cameraOn) {
                 latestTag = cameraSystem.getTag();
-\
+
                 if (latestTag.isBlueTarget()) {
                     blueTagSeen = true;
                 }
