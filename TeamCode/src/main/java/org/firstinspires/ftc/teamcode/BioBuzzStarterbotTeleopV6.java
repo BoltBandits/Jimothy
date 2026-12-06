@@ -267,7 +267,7 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
         setIntakePower(intakePower);
 
         if (shooting) {
-            windmillPower = windmillFeedArmed ? WINDMILL_CONTINUOUS_POWER : 0.0;
+            windmillPower = windmillFeedArmed ? shootingWindmillPower() : 0.0;
         } else if (gamepad2.left_bumper) {
             windmillPower = leftBumperWindmillPower();
         } else if (gamepad2.left_trigger > 0) {
@@ -554,6 +554,14 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
     }
 
     /** Specialized TeleOps may prevent feeding until their targeting checks pass. */
+    protected double commandedWindmillPower() {
+        return windmillServo == null ? 0.0 : windmillPower;
+    }
+
+    protected double shootingWindmillPower() {
+        return WINDMILL_CONTINUOUS_POWER;
+    }
+
     protected boolean allowShootingFeed() {
         return true;
     }

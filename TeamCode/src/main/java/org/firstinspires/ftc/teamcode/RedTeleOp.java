@@ -16,6 +16,19 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
  */
 @TeleOp(name = "Red Teleop", group = "Jimothy")
 public class RedTeleOp extends JimothyUpgradedTeleOp {
+    private static final double[] WINDMILL_FEED_POWERS = {
+            -0.16, -0.17, -0.18, -0.19, -0.2025, -0.215, -0.225, -0.235, -0.2425, -0.25
+    };
+    private static final int DEFAULT_WINDMILL_POWER_INDEX = 4;
+    private int windmillPowerIndex = DEFAULT_WINDMILL_POWER_INDEX;
+    private boolean lastWindmillUp;
+    private boolean lastWindmillDown;
+
+    @Override
+    protected double shootingWindmillPower() {
+        return WINDMILL_FEED_POWERS[windmillPowerIndex];
+    }
+
     private static final String TAG = "RedTeleOpCalibration";
     // Calibrated wheel-RPM anchors. Closed-loop velocity control holds these
     // speeds as battery voltage changes.
@@ -23,10 +36,11 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     private static final double MID_DISTANCE_INCHES = 34.0;
     private static final double LONG_DISTANCE_INCHES = 40.0;
     private static final double FAR_DISTANCE_INCHES = 120.0;
-    private static final double CLOSE_SHOOTER_RPM = 29.0;
-    private static final double MID_SHOOTER_RPM = 31.5;
-    private static final double LONG_SHOOTER_RPM = 33.0;
-    private static final double FAR_SHOOTER_RPM = 34.2;
+    private static final double SHOOTER_SPEED_SCALE = 0.855;
+    private static final double CLOSE_SHOOTER_RPM = 29.0 * SHOOTER_SPEED_SCALE;
+    private static final double MID_SHOOTER_RPM = 31.5 * SHOOTER_SPEED_SCALE;
+    private static final double LONG_SHOOTER_RPM = 33.0 * SHOOTER_SPEED_SCALE;
+    private static final double FAR_SHOOTER_RPM = 34.2 * SHOOTER_SPEED_SCALE;
 
     // Camera mounting offsets measured with the red scoring target physically
     // upright and the robot aimed correctly at about 30 inches.
@@ -74,6 +88,12 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     private static final double MAP_CORRECTION_ALPHA = 0.02;
     private static final double MAP_MAX_CORRECTION_ERROR_INCHES = 12.0;
     private static final double VIBRATION_LOG_PERIOD_SECONDS = 0.05;
+    private static final double FEED_LOG_PERIOD_SECONDS = 0.01;
+    private int feedBurstId;
+    private boolean feedWasRunning;
+    private double feedStartedAt;
+    private double burstStartRpm = Double.NaN;
+    private double burstLowRpm;
 
     private TargetObservation target = TargetObservation.none();
     private TargetObservation lastValidTarget = TargetObservation.none();
@@ -130,20 +150,39 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
 
     @Override
     public void start() {
+        feedBurstId = 0;
+        feedWasRunning = false;
+        windmillPowerIndex = DEFAULT_WINDMILL_POWER_INDEX;
+        lastWindmillUp = gamepad2.dpad_up;
+        lastWindmillDown = gamepad2.dpad_down;
         resetOdometryAndMap();
     }
 
     @Override
     public void loop() {
+        updateWindmillFeedPower();
         updateOdometry();
         super.loop();
         updateTargetMap();
-        if (vibrationLogTimer.seconds() >= VIBRATION_LOG_PERIOD_SECONDS) {
+        double windmillPower = commandedWindmillPower();
+        double sampleTime = getRuntime();
+        boolean feedRunning = gamepad2.right_bumper && windmillPower != 0.0;
+        boolean feedChanged = feedRunning != feedWasRunning;
+        if (feedRunning && feedChanged) {
+            feedBurstId++;
+            feedStartedAt = sampleTime;
+        }
+        double logPeriod = windmillPower != 0.0 || gamepad2.right_bumper
+                ? FEED_LOG_PERIOD_SECONDS : VIBRATION_LOG_PERIOD_SECONDS;
+        if (feedChanged || vibrationLogTimer.seconds() >= logPeriod) {
             vibrationLogTimer.reset();
+            double actualVelocity = launcher == null ? 0.0 : Math.abs(launcher.getVelocity());
+            double actualRpm = launcher == null ? 0.0
+                    : actualVelocity * 60.0 / launcher.getMotorType().getTicksPerRev();
             RobotLog.ii(TAG,
-                    "FLYWHEEL alliance=%s target=%.0f actual=%.0f power=%.3f visible=%d range=%s feed=%d drive=%.3f/%.3f/%.3f/%.3f sticks=%.3f/%.3f/%.3f aim=%d",
+                    "FLYWHEEL alliance=%s target=%.0f actual=%.0f power=%.3f visible=%d range=%s feed=%d drive=%.3f/%.3f/%.3f/%.3f sticks=%.3f/%.3f/%.3f aim=%d time_s=%.3f windmill=%.4f actual_motor_rpm=%.2f feed_burst=%d feed_running=%d feed_elapsed_s=%.3f",
                     teleOpAllianceName(), launcherTargetVelocity,
-                    launcher == null ? 0.0 : Math.abs(launcher.getVelocity()),
+                    actualVelocity,
                     launcher == null ? 0.0 : launcher.getPower(),
                     target.visible ? 1 : 0,
                     target.hasRange ? String.format(java.util.Locale.US, "%.2f", target.rangeInches)
@@ -154,8 +193,25 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
                     diagnosticLeftBack == null ? 0.0 : diagnosticLeftBack.getPower(),
                     diagnosticRightBack == null ? 0.0 : diagnosticRightBack.getPower(),
                     gamepad1.left_stick_y, gamepad1.left_stick_x,
-                    gamepad1.right_stick_x, gamepad2.a ? 1 : 0);
+                    gamepad1.right_stick_x, gamepad2.a ? 1 : 0, sampleTime, windmillPower, actualRpm,
+                    feedRunning || feedChanged ? feedBurstId : 0, feedRunning ? 1 : 0,
+                    feedRunning || feedChanged ? sampleTime - feedStartedAt : 0.0);
         }
+        feedWasRunning = feedRunning;
+    }
+
+    private void updateWindmillFeedPower() {
+        boolean up = gamepad2.dpad_up;
+        boolean down = gamepad2.dpad_down;
+        if (!gamepad2.right_bumper && !gamepad2.left_bumper && up != down) {
+            if (up && !lastWindmillUp) {
+                windmillPowerIndex = Math.min(windmillPowerIndex + 1, WINDMILL_FEED_POWERS.length - 1);
+            } else if (down && !lastWindmillDown) {
+                windmillPowerIndex = Math.max(windmillPowerIndex - 1, 0);
+            }
+        }
+        lastWindmillUp = up;
+        lastWindmillDown = down;
     }
 
     @Override
@@ -163,7 +219,7 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
         // Automatic distance control replaces the four manual speed presets in
         // this mode. With no usable tag, retain the current 45% default.
         turbo = false;
-        launcherTargetVelocity = NORMAL_SHOOTER_FRACTION * launcherMaxVelocity;
+        launcherTargetVelocity = NORMAL_SHOOTER_FRACTION * launcherMaxVelocity * SHOOTER_SPEED_SCALE;
     }
 
     @Override
@@ -292,6 +348,18 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
         }
         boolean readyToShoot = displayedReadyToShoot;
         boolean feedRequested = gamepad2.right_bumper;
+        if (feedRequested && !lastFeedRequested) {
+            burstStartRpm = Double.NaN;
+        }
+        if (feedRequested && launcher != null) {
+            if (Double.isNaN(burstStartRpm) && commandedWindmillPower() != 0.0) {
+                burstStartRpm = actualRpm;
+                burstLowRpm = actualRpm;
+            }
+            if (!Double.isNaN(burstStartRpm)) {
+                burstLowRpm = Math.min(burstLowRpm, actualRpm);
+            }
+        }
 
         if (readyToShoot && !lastReadyToShoot) {
             RobotLog.ii(TAG, "READY_TRANSITION alliance=%s red_to_green",
@@ -340,8 +408,14 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
         telemetry.addData("Shooter readiness", "%.0f / %.0f ticks/s; %s",
                 actualVelocity, launcherTargetVelocity,
                 readyToShoot ? "READY - PRESS RB TO FEED" : "NOT READY");
-        telemetry.addData("Shooter RPM", "actual %.0f / target %.0f",
+        telemetry.addData("Shooter motor RPM", "Now %.1f | Target %.1f",
                 actualRpm, targetRpm);
+        telemetry.addData("Windmill feed power", "%.4f (%d/%d) | GP2 D-pad up/down between bursts",
+                shootingWindmillPower(), windmillPowerIndex + 1, WINDMILL_FEED_POWERS.length);
+        if (burstStartRpm > 0.0) {
+            telemetry.addData("Speed drop this burst", "Start %.1f | Low %.1f | Drop %.0f%%",
+                    burstStartRpm, burstLowRpm, 100.0 * (burstStartRpm - burstLowRpm) / burstStartRpm);
+        }
         telemetry.addData("RPM calibration", "%.0fin=%.1f, %.0fin=%.1f, %.0fin=%.1f, %.0fin=%.1f",
                 CLOSE_DISTANCE_INCHES, CLOSE_SHOOTER_RPM,
                 MID_DISTANCE_INCHES, MID_SHOOTER_RPM,
