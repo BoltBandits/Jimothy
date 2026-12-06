@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1160" viewBox="0 0 1600 1160" role="img" aria-labelledby="title description">
+  <title id="title">AI speeds up Jimothee’s engineering loop</title>
+  <desc id="description">1. Analyze data. 2. Iterate. 3. Build and deploy. 4. Run and measure. Codex helps us analyze results and iterate on code faster. Our laptop tools include GitHub for tracking and sharing changes, Pedro Pathing for autonomous paths, Android Studio for builds, and adb for deployment and logs. On the field, we collect odometry, camera feeds including AprilTag distance, bearing angle, yaw and roll, wheel RPM, and shooting success rate. Measured results drive the next iteration. Shorter cycle time means more field tests and faster improvement.</desc>
+  <defs>
+    <marker id="teal-arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1 11 6 1 11Z" fill="#087f83"/></marker>
+    <marker id="gold-arrow" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="15" markerHeight="15" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1 1 13 7 1 13Z" fill="#b7791f"/></marker>
+    <pattern id="tiles" width="66" height="66" patternUnits="userSpaceOnUse"><rect width="66" height="66" fill="#eaf0f1"/><path d="M66 0H0V66" fill="none" stroke="#d3dfe0" stroke-width="2"/></pattern>
+    <style>
+      text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;fill:#183340}
+      .muted{fill:#536b76}.small{font-size:17px}.tool{font-size:21px;font-weight:650}.tool-detail{font-size:16px}.body{font-size:20px}.heading{font-size:28px;font-weight:700}.data-title{font-size:23px;font-weight:650}
+      .icon{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+  </defs>
+  <rect width="1600" height="1160" fill="#fbfaf7"/>
+  <path d="M64 60H106" stroke="#087f83" stroke-width="5"/>
+  <text x="120" y="66" font-size="17" font-weight="700" letter-spacing="2.3">BOLT BANDITS / JIMOTHEE</text>
+  <text x="64" y="127" font-size="46" font-weight="750" letter-spacing="-1.2">AI speeds up our robot iteration loop.</text>
+  <text x="64" y="164" font-size="22" class="muted">Collect real data. Improve the code with Codex. Deploy. Measure again.</text>
+
+  <!-- Laptop: the place where we interpret evidence and make changes. -->
+  <circle cx="88" cy="239" r="23" fill="#dff0ec"/><text x="88" y="247" text-anchor="middle" font-size="23" font-weight="750" style="fill:#087f83">1</text>
+  <text x="126" y="247" class="heading">Analyze data</text>
+  <path d="M330 239H384" fill="none" stroke="#087f83" stroke-width="2.5" marker-end="url(#teal-arrow)"/>
+  <circle cx="430" cy="239" r="23" fill="#dff0ec"/><text x="430" y="247" text-anchor="middle" font-size="23" font-weight="750" style="fill:#087f83">2</text>
+  <text x="468" y="247" class="heading">Iterate</text>
+  <text x="65" y="282" class="body muted">AI helps us turn test data into code changes faster.</text>
+  <rect x="95" y="316" width="575" height="330" rx="20" fill="#233b48"/>
+  <rect x="109" y="330" width="547" height="300" rx="9" fill="#ffffff"/>
+  <circle cx="382" cy="323" r="3" fill="#78949f"/>
+  <text x="134" y="364" font-size="14" font-weight="700" letter-spacing="1.8" class="muted">OUR LAPTOP / ENGINEERING TOOLS</text>
+  <rect x="123" y="378" width="519" height="50" rx="10" fill="#e8f5f1"/>
+  <g transform="translate(140 391)" class="icon" color="#087f83"><path d="m10 2-9 10 9 10m12-20 9 10-9 10m-4-23-6 26"/></g>
+  <text x="187" y="399" class="tool" style="fill:#087f83">Codex</text>
+  <text x="187" y="420" class="tool-detail muted">Analyze data · Iterate on code</text>
+  <g transform="translate(141 443)" class="icon" color="#536b76"><path d="m1 13 14-12 14 12-14 12Z M1 13v13l14 12 14-12V13" transform="scale(.8)"/></g>
+  <text x="187" y="450" class="tool">Android Studio</text>
+  <text x="187" y="471" class="tool-detail muted">Review changes · Build the app</text>
+  <g transform="translate(141 493)" class="icon" color="#536b76"><path d="M1 25C1 1 28 27 28 2"/><circle cx="1" cy="25" r="3" fill="#fff"/><circle cx="28" cy="2" r="3" fill="#fff"/></g>
+  <text x="187" y="501" class="tool">Pedro Pathing</text>
+  <text x="187" y="522" class="tool-detail muted">Edit &amp; visualize autonomous paths</text>
+  <g transform="translate(141 547)" class="icon" color="#536b76"><path d="m1 1 9 8-9 8m15 0h12"/></g>
+  <text x="187" y="552" class="tool">adb</text>
+  <text x="187" y="573" class="tool-detail muted">Deploy to the robot · Read logs</text>
+  <g transform="translate(141 594)" class="icon" color="#536b76"><circle cx="5" cy="4" r="4"/><circle cx="25" cy="4" r="4"/><circle cx="5" cy="29" r="4"/><path d="M5 8v17m20-17v5Q25 20 5 20"/></g>
+  <text x="187" y="603" class="tool">GitHub</text>
+  <text x="187" y="624" class="tool-detail muted">Track changes · Share code</text>
+  <path d="M76 646H689L708 661Q710 672 690 675H74Q54 672 57 661Z" fill="#cbd6d9" stroke="#aebfc4" stroke-width="2"/>
+  <path d="M326 647H438L429 655H335Z" fill="#aebfc4"/>
+
+  <!-- Deployment goes from the laptop to the field; measurement comes back. -->
+  <rect x="731" y="326" width="267" height="123" rx="16" fill="#e8f5f1"/>
+  <circle cx="758" cy="353" r="15" fill="#087f83"/><text x="758" y="359" text-anchor="middle" font-size="17" font-weight="700" style="fill:#fff">3</text>
+  <text x="784" y="359" font-size="18" font-weight="750" style="fill:#087f83">BUILD &amp; DEPLOY</text>
+  <text x="864" y="391" text-anchor="middle" class="small muted">Android Studio + adb</text>
+  <path d="M746 423H983" fill="none" stroke="#087f83" stroke-width="4" marker-end="url(#teal-arrow)"/>
+  <text x="864" y="481" text-anchor="middle" class="body">Updated robot code</text>
+  <text x="864" y="510" text-anchor="middle" class="small muted">Run the next experiment</text>
+
+  <!-- An illustrative top view of Jimothee on a tiled field. -->
+  <circle cx="1070" cy="239" r="23" fill="#faedcf"/><text x="1070" y="247" text-anchor="middle" font-size="23" font-weight="750" style="fill:#966018">4</text>
+  <text x="1108" y="247" class="heading">Run &amp; measure</text>
+  <text x="1047" y="282" class="body muted">Jimothee on the field</text>
+  <rect x="1048" y="316" width="488" height="359" rx="16" fill="url(#tiles)" stroke="#aebfc4" stroke-width="3"/>
+  <path d="M1063 331H1521" stroke="#dfb7b2" stroke-width="7"/>
+  <path d="M1063 659H1521" stroke="#a8c4de" stroke-width="7"/>
+  <text x="1071" y="352" font-size="13" letter-spacing="1.5" font-weight="700" class="muted">FIELD TEST</text>
+  <!-- Hive target and AprilTag. -->
+  <path d="M1379 374 1420 350 1461 374V421L1420 445 1379 421Z" fill="#f9e2de" stroke="#b75c5b" stroke-width="3"/>
+  <path d="M1392 383 1420 367 1448 383V413L1420 429 1392 413Z" fill="#743e49"/>
+  <rect x="1410" y="392" width="20" height="20" fill="#fff"/><path d="M1413 395h6v6h-6Zm8 0h6v6h-6Zm-8 8h6v6h-6Zm8 0h6v6h-6Z" fill="#183340"/><path d="M1416 398h8v8h-8Z" fill="#fff"/>
+  <text x="1420" y="468" text-anchor="middle" class="small" font-weight="650">HIVE</text>
+  <!-- Dashed odometry trail, then the robot aiming at the goal. -->
+  <path d="M1090 610C1110 600 1094 530 1142 526S1185 591 1225 563" fill="none" stroke="#087f83" stroke-width="3" stroke-dasharray="7 7"/>
+  <circle cx="1090" cy="610" r="5" fill="#087f83"/>
+  <path d="M1275 529 1376 418 1354 497Z" fill="#087f83" fill-opacity=".08"/>
+  <path d="M1275 529 1392 419" fill="none" stroke="#be7e22" stroke-width="3" stroke-dasharray="5 6"/>
+  <circle cx="1320" cy="487" r="5" fill="#e5b44e"/><circle cx="1350" cy="459" r="5" fill="#e5b44e"/>
+  <g transform="translate(1239 566) rotate(-43)">
+    <rect x="-65" y="-51" width="28" height="33" rx="6" fill="#233b48"/><path d="m-60-46 16 19m-16-9 10 12" stroke="#77929c" stroke-width="3"/>
+    <rect x="-65" y="18" width="28" height="33" rx="6" fill="#233b48"/><path d="m-60 24 16 19m-16-9 10 12" stroke="#77929c" stroke-width="3"/>
+    <rect x="37" y="-51" width="28" height="33" rx="6" fill="#233b48"/><path d="m42-46 16 19m-16-9 10 12" stroke="#77929c" stroke-width="3"/>
+    <rect x="37" y="18" width="28" height="33" rx="6" fill="#233b48"/><path d="m42 24 16 19m-16-9 10 12" stroke="#77929c" stroke-width="3"/>
+    <rect x="-46" y="-53" width="92" height="106" rx="12" fill="#397798" stroke="#234f69" stroke-width="3"/>
+    <rect x="-35" y="-42" width="60" height="84" rx="5" fill="#d6e8ee"/>
+    <rect x="15" y="-34" width="35" height="68" rx="7" fill="#e5b44e" stroke="#b17a23" stroke-width="2"/>
+    <circle cx="32" cy="-17" r="11" fill="#354a53"/><circle cx="32" cy="17" r="11" fill="#354a53"/>
+    <path d="M33-2H65V2H33Z" fill="#b17a23"/>
+    <rect x="40" y="-12" width="19" height="24" rx="4" fill="#183340"/><circle cx="53" cy="0" r="5" fill="#89dad2"/>
+    <text x="-10" y="6" font-size="20" font-weight="800" text-anchor="middle" style="fill:#285b73">J</text>
+  </g>
+  <text x="1420" y="622" text-anchor="middle" font-size="21" font-weight="750">JIMOTHEE</text>
+  <text x="864" y="628" text-anchor="middle" font-size="16" class="muted">Test → record → compare</text>
+  <text x="864" y="652" text-anchor="middle" font-size="16" class="muted">Did the change help?</text>
+
+  <!-- The return path carries evidence back to the next code iteration. -->
+  <path d="M1450 678V701Q1450 730 1421 730H413Q383 730 383 700V686" fill="none" stroke="#b7791f" stroke-width="4" marker-end="url(#gold-arrow)"/>
+  <rect x="545" y="705" width="648" height="50" rx="25" fill="#fbfaf7"/>
+  <text x="869" y="739" text-anchor="middle" font-size="27" font-weight="700" style="fill:#966018">Measured results drive the next iteration</text>
+
+  <text x="64" y="791" font-size="15" font-weight="750" letter-spacing="1.8" class="muted">WHAT WE COLLECT EACH RUN</text>
+  <g>
+    <rect x="64" y="810" width="353" height="123" rx="14" fill="#fff" stroke="#e0e5e3" stroke-width="1.5"/>
+    <g transform="translate(86 832)" class="icon" color="#087f83"><path d="M0 32V2m0 30h32M0 31C15 29 5 12 29 7"/><path d="m-4 7 4-5 4 5m19 21 9 4-9 4"/></g>
+    <text x="135" y="851" class="data-title">Odometry</text>
+    <text x="86" y="896" class="small muted">Position · Heading · Path error</text>
+  </g>
+  <g>
+    <rect x="437" y="810" width="353" height="123" rx="14" fill="#fff" stroke="#e0e5e3" stroke-width="1.5"/>
+    <g transform="translate(459 835)" class="icon" color="#087f83"><rect width="32" height="24" rx="4"/><path d="m32 8 9-5v18l-9-5"/><path d="M11 8h10v9H11Z"/></g>
+    <text x="511" y="851" class="data-title">Camera feeds</text>
+    <text x="459" y="891" class="small muted">AprilTag distance · Bearing angle</text>
+    <text x="459" y="917" class="small muted">Yaw · Roll</text>
+  </g>
+  <g>
+    <rect x="810" y="810" width="353" height="123" rx="14" fill="#fff" stroke="#e0e5e3" stroke-width="1.5"/>
+    <g transform="translate(832 833)" class="icon" color="#087f83"><circle cx="17" cy="16" r="16"/><path d="m17 16 10-8m-25 8h5m10-16v5m15 11h-5m-10 16v-5"/><circle cx="17" cy="16" r="2" fill="#087f83"/></g>
+    <text x="882" y="851" class="data-title">Wheel RPM</text>
+    <text x="832" y="896" class="small muted">Target vs. measured speed</text>
+  </g>
+  <g>
+    <rect x="1183" y="810" width="353" height="123" rx="14" fill="#fff" stroke="#e0e5e3" stroke-width="1.5"/>
+    <g transform="translate(1205 833)" class="icon" color="#087f83"><circle cx="16" cy="16" r="16"/><circle cx="16" cy="16" r="8"/><path d="m9 16 5 5 12-13" stroke-width="3"/></g>
+    <text x="1255" y="851" class="data-title">Shooting success rate</text>
+    <text x="1205" y="896" class="small muted">Scored shots / total attempts</text>
+  </g>
+  <rect x="64" y="956" width="1472" height="172" rx="18" fill="#e8f5f1"/>
+  <text x="800" y="1057" text-anchor="middle" font-size="39" font-weight="750" style="fill:#087f83">Shorter Cycle Time → More field tests → Faster Improvement</text>
+</svg>

@@ -3,6 +3,12 @@
 This workspace is a full FTC SDK Android Studio project plus local helper
 scripts for working with the Control Hub.
 
+## Engineering process
+
+The [Jimothee engineering loop](visualizations/engineering/index.html) shows
+how we use AI to move faster from field data to code changes, deployment, and
+measured results. PNG and editable SVG versions are included.
+
 ## Shooting area visualization
 
 The shooting diagrams use the BIOBUZZ field CAD and the team’s launch geometry.

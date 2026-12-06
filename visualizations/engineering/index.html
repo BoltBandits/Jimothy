@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jimothee · AI-assisted engineering loop</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#eeefeb;color:#183340;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{max-width:1664px;margin:auto;padding:24px 32px}
+    nav{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+    nav p{margin:0;font-size:15px;font-weight:600}nav div{display:flex;gap:10px}
+    a{display:inline-block;padding:9px 15px;border:1px solid #b8cbc9;border-radius:8px;color:#087f83;text-decoration:none;background:#fbfaf7}
+    a:hover,a:focus-visible{background:#dff0ec}
+    figure{margin:0}img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 5px 30px #1833400b}
+    figcaption{max-width:1020px;margin:20px auto 0;line-height:1.6;color:#536b76;font-size:16px}
+    .explanation{max-width:1180px;margin:48px auto 16px;padding:40px;background:#fbfaf7;border:1px solid #dde3df;border-radius:18px;line-height:1.7}
+    .eyebrow{margin:0 0 8px;color:#087f83;font-size:13px;font-weight:750;letter-spacing:1.7px;text-transform:uppercase}
+    h1{margin:0 0 14px;font-size:32px;line-height:1.2;letter-spacing:-.5px}
+    .intro{max-width:920px;margin:0;color:#536b76;font-size:18px}
+    .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:28px 0 34px;padding:0;list-style:none}
+    .step{position:relative;padding:24px;background:#fff;border:1px solid #dce4df;border-radius:12px}
+    .step-number{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin-right:10px;border-radius:50%;background:#dff0ec;color:#087f83;font-size:17px;font-weight:750;vertical-align:middle}
+    h2{margin:0 0 12px;font-size:24px;line-height:1.3}.step h2{font-size:21px}
+    .step p{margin:0;color:#536b76}.step p+p{margin-top:12px}
+    .examples{overflow-x:auto;margin:18px 0 30px;border:1px solid #dce4df;border-radius:12px;background:#fff}
+    table{width:100%;min-width:660px;border-collapse:collapse;text-align:left;font-size:16px}
+    th,td{width:33.333%;padding:18px;vertical-align:top;line-height:1.6}
+    th{background:#e8f5f1;color:#087f83;font-size:15px}td{color:#536b76;border-top:1px solid #e0e7e2}td strong{display:block;margin-bottom:5px;color:#183340}
+    .example-note{margin:0;color:#536b76}.worked-example{padding:24px 28px;background:#e8f5f1;border-radius:12px}.worked-example h2{font-size:22px}.worked-example p{margin:0}.worked-example p+p{margin-top:12px}
+    .takeaway{margin:26px 0 0;font-size:19px;font-weight:650;color:#087f83}
+    @media(max-width:760px){.steps{grid-template-columns:1fr}.explanation{padding:26px 20px}h1{font-size:28px}.worked-example{padding:20px}}
+    @media(max-width:600px){main{padding:16px 10px}nav{align-items:flex-start}nav div{flex-wrap:wrap;justify-content:flex-end}a{padding:8px 10px}figcaption{padding:0 8px}.explanation{margin-top:30px}.step{padding:20px}}
+    @media print{body{background:#fff}main{padding:0;max-width:none}nav,figcaption{display:none}img{box-shadow:none;border-radius:0}.explanation{break-before:page;margin:0;padding:20px 0;border:0}.step,.worked-example,tr{break-inside:avoid}.examples{overflow:visible}table{min-width:0}@page{size:landscape;margin:8mm}}
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Diagram exports"><p>Jimothee / Engineering process</p><div><a href="engineering-loop.svg" download>Save SVG</a><a href="engineering-loop.png" download>Save PNG</a></div></nav>
+    <figure>
+      <img src="engineering-loop.svg" width="1600" height="1160" alt="AI speeds up Jimothee’s engineering loop: 1. Analyze data. 2. Iterate. 3. Build and deploy. 4. Run and measure. Laptop tools: Codex, Android Studio, Pedro Pathing, adb, and GitHub. Field measurements: odometry; camera feeds including AprilTag distance, bearing angle, yaw and roll; wheel RPM; and shooting success rate. Shorter cycle time means more field tests and faster improvement.">
+      <figcaption>Our cycle is: 1. Analyze data; 2. Iterate; 3. Build and deploy; 4. Run and measure. Codex helps us interpret results and iterate on code faster, GitHub tracks and shares our changes, Pedro Pathing helps us refine autonomous paths, Android Studio builds the app, and adb deploys it. We collect odometry, camera feeds with AprilTag distance, bearing angle, yaw and roll, wheel RPM, and shooting success rate to measure whether each change improved performance.</figcaption>
+    </figure>
+    <section class="explanation" aria-labelledby="process-heading">
+      <p class="eyebrow">From field data to the next improvement</p>
+      <h1 id="process-heading">How our engineering loop works</h1>
+      <p class="intro">Each run of Jimothee gives us evidence for the next change. We use AI to reduce the time spent interpreting that evidence and editing the implementation, so we can return to the field sooner. The next measured run tells us whether the change helped.</p>
+
+      <ol class="steps" role="list">
+        <li class="step">
+          <h2><span class="step-number" aria-hidden="true">1</span>Analyze data</h2>
+          <p>Bring together odometry, camera feeds, AprilTag distance, bearing angle, yaw and roll, target and actual wheel RPM, and shot outcomes. Compare the readings around the same event: arriving at a waypoint, lining up a shot, or feeding a ball.</p>
+          <p>Codex helps us inspect logs, summarize patterns, and connect observations to the relevant code. For example, a missed shot with low measured RPM suggests a different investigation from a miss with stable RPM and an aiming error.</p>
+        </li>
+        <li class="step">
+          <h2><span class="step-number" aria-hidden="true">2</span>Iterate</h2>
+          <p>Turn an observation into a specific hypothesis and a focused code change. Use Codex to help revise the implementation and Pedro Pathing to edit and visualize autonomous paths. Review the change and run the relevant checks.</p>
+          <p>For example, if the shooter has not recovered before the next ball is fed, try waiting for its measured speed to recover. GitHub records the change and its purpose so we can compare versions or return to a previous implementation.</p>
+        </li>
+        <li class="step">
+          <h2><span class="step-number" aria-hidden="true">3</span>Build and deploy</h2>
+          <p>Build the Robot Controller app in Android Studio and deploy it to the Control Hub with adb. Use adb logs to inspect behavior during the next test. Record which GitHub commit or code version is on the robot alongside the test notes.</p>
+          <p>For example, test a revised RPM readiness check as a named version so the results can be traced to that change. Keeping each iteration focused makes before-and-after comparisons easier to interpret.</p>
+        </li>
+        <li class="step">
+          <h2><span class="step-number" aria-hidden="true">4</span>Run and measure</h2>
+          <p>Repeat the test with comparable starting positions, shooting distances, approach angles, and battery conditions. Record the new odometry, camera readings, RPM, and scored shots out of total attempts, using observations or video to label shot outcomes.</p>
+          <p>Compare the results with the baseline: did the robot follow its path more closely, align more consistently, recover wheel speed sooner, or score more often? Feed those findings back into step 1.</p>
+        </li>
+      </ol>
+
+      <h2>Examples of data guiding a change</h2>
+      <p class="example-note">These are examples of experiments we can run. Each starts with a measured symptom and ends with a comparison on the field.</p>
+      <div class="examples" role="region" aria-label="Engineering experiment examples" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">What we observe</th><th scope="col">What we investigate or change</th><th scope="col">What we measure next</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Autonomous path error</strong>Odometry shows Jimothee repeatedly arriving short of an intake or at the wrong heading.</td>
+              <td>Compare the intended path with the recorded pose. Use Pedro Pathing and Codex to refine the curve, heading, or approach behavior based on the cause.</td>
+              <td>Position and heading error at the intake, time to reach it, and how consistently the robot collects a ball over repeated runs.</td>
+            </tr>
+            <tr>
+              <td><strong>Shots miss from an angled approach</strong>At similar distances, misses cluster around particular AprilTag bearing, yaw, or roll readings.</td>
+              <td>Review the camera feed and tag measurements together, then use Codex to help inspect the camera geometry and refine the existing aiming calibration.</td>
+              <td>Scoring rate at the same distances and approach angles, with the corresponding tag readings recorded for each trial.</td>
+            </tr>
+            <tr>
+              <td><strong>Wheel speed drops between shots</strong>Measured RPM is below its target when the next ball enters the shooter.</td>
+              <td>Inspect wheel-speed recovery and feeder timing. Try a focused change to the readiness check or the interval between feeds.</td>
+              <td>RPM error at each shot, recovery time between shots, scoring rate, and total time needed for the shooting sequence.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <aside class="worked-example" aria-labelledby="comparison-heading">
+        <h2 id="comparison-heading">A concrete before-and-after comparison</h2>
+        <p><strong>Illustrative numbers:</strong> suppose a baseline version scores 6 of 10 shots from one marked position, and a revised feeder-readiness check scores 8 of 10 from that same position. That is 60% versus 80%, a 20 percentage-point increase in those two batches.</p>
+        <p>Repeat the batches, compare RPM at the moment of each shot, and check how long the sequence takes. This helps us judge whether the improvement is repeatable and whether it comes with a timing tradeoff. Save the results with the code version before choosing the next change.</p>
+      </aside>
+      <p class="takeaway">AI helps us reach the next useful experiment sooner. Field measurements show which changes improve Jimothee.</p>
+    </section>
+  </main>
+</body>
+</html>
