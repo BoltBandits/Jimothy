@@ -291,6 +291,26 @@
         "type": "constant",
         "degrees": 100
       }
+    },
+    {
+      "id": "second-shot-tag-missing-park",
+      "color": "#ff4d4d",
+      "name": "Backup park if second-shot tag is missing",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 8.1919,
+        "y": 117.6605
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 100
+      }
     }
   ],
   "shapes": [],

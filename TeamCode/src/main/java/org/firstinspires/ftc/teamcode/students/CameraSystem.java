@@ -50,6 +50,18 @@ public class CameraSystem {
         return toTagInfo(closestBlueTag());
     }
 
+    /** Returns a currently visible AprilTag whose name exactly matches the target. */
+    public TagInfo getTagNamed(String targetName) {
+        for (AprilTagDetection detection : aprilTags.getDetections()) {
+            if (detection.ftcPose == null) continue;
+            TagInfo tag = toTagInfo(detection);
+            if (tag.name.equalsIgnoreCase(targetName)) {
+                return tag;
+            }
+        }
+        return TagInfo.none();
+    }
+
     private TagInfo toTagInfo(AprilTagDetection tag) {
         if (tag == null) {
             return TagInfo.none();
