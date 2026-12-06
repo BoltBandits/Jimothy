@@ -12,6 +12,9 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 @Autonomous(name = "Pedro Main Auto Red", group = "PedroTests")
 public class PedroMainAutoRed extends LinearOpMode {
     private static final double TAG_WAIT_SECONDS = 5.0;
+    // TODO: Tune this fallback after the distance-based shots are dialed in.
+    private static final double FALLBACK_SPEED_FRACTION = 0.48;
+    private static final String FIRST_TARGET = "RED AUDIENCE";
     private static final String SECOND_AND_FINAL_TARGET = "RED SCORING";
 
     private ShooterSystem shooterSystem;
@@ -63,7 +66,6 @@ public class PedroMainAutoRed extends LinearOpMode {
         Path route5BeforeArmRaise = Paths.path(Paths.curve(clearanceApproach, approachControl1, approachControl2, armRaisePoint).linear(clearanceApproach, armRaisePoint));
         Path route5AfterArmRaise = Paths.path(Paths.curve(armRaisePoint, approachAfterRaiseControl1, approachAfterRaiseControl2, secondShotApproach).linear(armRaisePoint, secondShotApproach));
         Path route6 = Paths.path(Paths.line(secondShotApproach, secondShot).constant(secondShot));
-        Path secondShotToPark = Paths.path(Paths.line(secondShot, park).constant(park));
         Path route7 = Paths.path(Paths.line(secondShot, backAway).constant(backAway));
         Path route8 = Paths.path(Paths.line(backAway, finalCollect).constant(finalCollect));
         Path route9 = Paths.path(Paths.line(finalCollect, reverseNudge).constant(reverseNudge));
@@ -75,7 +77,7 @@ public class PedroMainAutoRed extends LinearOpMode {
         follower.setPose(start);
         follower.update();
 
-        shooterSystem.shoot(this, 0.48, 0.97, 4.0);
+        shootWhenTagAvailable(FIRST_TARGET);
         followPath(route1, true, false);
         flowerArmSystem.lowerFlowerArm();
         Thread.sleep(250);
@@ -88,10 +90,7 @@ public class PedroMainAutoRed extends LinearOpMode {
         followPath(route6, false, false);
         intakeSystem.stopIntake();
 
-        if (!waitForTagThenShoot(SECOND_AND_FINAL_TARGET)) {
-            followPath(secondShotToPark, false, false);
-            return;
-        }
+        shootWhenTagAvailable(SECOND_AND_FINAL_TARGET);
         followPath(route7, false, false);
         flowerArmSystem.lowerFlowerArm();
         Thread.sleep(250);
@@ -100,14 +99,11 @@ public class PedroMainAutoRed extends LinearOpMode {
         followPath(route9, true, false);
         followPath(route10, true, false);
 
-        if (!waitForTagThenShoot(SECOND_AND_FINAL_TARGET)) {
-            followPath(route11, false, false);
-            return;
-        }
+        shootWhenTagAvailable(SECOND_AND_FINAL_TARGET);
         followPath(route11, false, false);
     }
 
-    private boolean waitForTagThenShoot(String expectedTag) {
+    private void shootWhenTagAvailable(String expectedTag) {
         ElapsedTime tagTimer = new ElapsedTime();
         while (opModeIsActive() && tagTimer.seconds() < TAG_WAIT_SECONDS) {
             CameraSystem.TagInfo tag = cameraSystem.getTagNamed(expectedTag);
@@ -116,12 +112,12 @@ public class PedroMainAutoRed extends LinearOpMode {
             telemetry.addData("Tag scan", "%.1f / %.1f sec", tagTimer.seconds(), TAG_WAIT_SECONDS);
             telemetry.update();
             if (tag.found) {
-                shooterSystem.shoot(this, 0.48, 0.97, 4.0);
-                return true;
+                shooterSystem.shootForRange(this, tag.rangeInches, 0.97, 4.0);
+                return;
             }
             idle();
         }
-        return false;
+        shooterSystem.shoot(this, FALLBACK_SPEED_FRACTION, 0.97, 4.0);
     }
 
     /** Drives one Pedro path to completion before the next command begins. */

@@ -53,13 +53,36 @@ public class CameraSystem {
     /** Returns a currently visible AprilTag whose name exactly matches the target. */
     public TagInfo getTagNamed(String targetName) {
         for (AprilTagDetection detection : aprilTags.getDetections()) {
-            if (detection.ftcPose == null) continue;
+            if (detection.ftcPose == null
+                    || !Double.isFinite(detection.ftcPose.range)
+                    || detection.ftcPose.range <= 0.0) continue;
             TagInfo tag = toTagInfo(detection);
-            if (tag.name.equalsIgnoreCase(targetName)) {
+            if (matchesTarget(detection, tag.name, targetName)) {
                 return tag;
             }
         }
         return TagInfo.none();
+    }
+
+    private boolean matchesTarget(AprilTagDetection detection, String detectedName,
+                                  String targetName) {
+        if (detectedName.equalsIgnoreCase(targetName)) return true;
+        if (!(detection instanceof AprilTagSingleDetection)) return false;
+
+        int id = ((AprilTagSingleDetection) detection).id;
+        if (targetName.equalsIgnoreCase("RED SCORING")) {
+            return id >= 30 && id <= 33;
+        }
+        if (targetName.equalsIgnoreCase("RED AUDIENCE")) {
+            return id >= 34 && id <= 37;
+        }
+        if (targetName.equalsIgnoreCase("BLUE AUDIENCE")) {
+            return id >= 38 && id <= 41;
+        }
+        if (targetName.equalsIgnoreCase("BLUE SCORING")) {
+            return id >= 42 && id <= 45;
+        }
+        return false;
     }
 
     private TagInfo toTagInfo(AprilTagDetection tag) {
