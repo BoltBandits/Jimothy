@@ -1,0 +1,58 @@
+{
+  "title": "Fine-tuning the windmill with field data",
+  "goal": "Minimize the time to shoot a four-ball burst while preserving shooting accuracy.",
+  "selected_commanded_power": -0.2025,
+  "selection": "Lowest mean last-distinct-RPM-dip onset and mean feed-shutoff time among the ten presets in the supplied average-timing graph.",
+  "sustained_feeds": 28,
+  "teleop_runs": 2,
+  "timing_marker": {
+    "label": "Best average · −0.2025",
+    "source_width": 1980,
+    "source_height": 1386,
+    "first_preset_tick_x": 339.5,
+    "preset_spacing_px": 150,
+    "plot_y_ranges": [[248, 668], [760, 1178]],
+    "note": "Source-pixel tick centers calibrated to the SHA-256-checked timing PNG. Categories follow preset order. Mark the selected preset in both timing panels."
+  },
+  "presets": [
+    {"power": -0.16, "trials": 2},
+    {"power": -0.17, "trials": 2},
+    {"power": -0.18, "trials": 4},
+    {"power": -0.19, "trials": 3},
+    {"power": -0.2025, "trials": 2},
+    {"power": -0.215, "trials": 3},
+    {"power": -0.225, "trials": 3},
+    {"power": -0.235, "trials": 2},
+    {"power": -0.2425, "trials": 4},
+    {"power": -0.25, "trials": 3}
+  ],
+  "sources": [
+    {
+      "role": "One four-ball trial per preset",
+      "path": "visualizations/windmill-four-ball-burst-traces.png",
+      "sha256": "5815d84edf0426b8d953ce10a473bcb2f0dd4b283189998831fe12283c94f6d2",
+      "width": 1980,
+      "height": 1800
+    },
+    {
+      "role": "Average timing and individual trials across two Red TeleOp runs",
+      "path": "visualizations/windmill-average-burst-timing.png",
+      "sha256": "1b22f7657a8624d4b6bc092d4561469d1295632d78d93e7c8bf869f9e604849d",
+      "width": 1980,
+      "height": 1386
+    }
+  ],
+  "source_commit": "4340d7b238dc4a668b216d391b8e054a5b4a6525",
+  "code": {
+    "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/RedTeleOp.java",
+    "preset_array": "WINDMILL_FEED_POWERS",
+    "default_index": 4
+  },
+  "interpretation": {
+    "power": "Commanded servo power, not a measured windmill rotation rate. Negative values select the feed direction.",
+    "rpm": "Source graphs are preserved in their original shooter motor RPM units; no wheel-RPM conversion is applied.",
+    "timing": "Last distinct dip is the onset of the final visible RPM dip. Feed shutoff is the end of the driver's command. Neither is a directly measured final-ball exit time.",
+    "observation": "RPM dips indicate shooter loading. Overlapping dips may contain several balls; field observation or video is needed to identify ball exits and scoring outcomes.",
+    "scope": "Best observed average among tested presets under these trial conditions. The selected preset has two trials; continue repeat testing and fine tuning. No accuracy rate or exact four-ball completion time is derived from these graphs."
+  }
+}

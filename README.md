@@ -17,6 +17,11 @@ The [Jimothee engineering loop](visualizations/engineering/index.html) shows
 how we use AI to move faster from field data to code changes, deployment, and
 measured results. PNG and editable SVG versions are included.
 
+The [windmill tuning case study](visualizations/windmill-tuning/index.html) shows
+how collected RPM data, field observations and repeated timing comparisons guide
+our four-ball burst tuning. It includes both original trial graphs and explains
+the selected −0.2025 feed preset, with PNG and SVG exports.
+
 The [Jimothy vs BigJ shooting comparison](visualizations/shooting-comparison/index.html)
 shows per-burst shooting success: Jimothy 98%, 95%, 93%, and 92% after lowering
 windmill speed, versus BigJ 92%, 63%, 46%, and 25% for one through four balls.

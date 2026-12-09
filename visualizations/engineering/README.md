@@ -17,6 +17,11 @@ roll), wheel RPM, and shooting success rate as inputs to the next iteration,
 with Codex, Android Studio, Pedro Pathing, adb, and GitHub on the laptop.
 The robot and field are illustrative.
 
+The [windmill tuning case study](../windmill-tuning/index.html) applies this
+process to choosing the feed preset for a fast, reliable four-ball burst. It
+includes the ten-trial RPM graph and the 28-feed average-timing graph, explains
+why −0.2025 was selected, and provides PNG/SVG exports.
+
 The page includes a [Jimothy vs BigJ shooting comparison](../shooting-comparison/index.html):
 Jimothy on the left and BigJ on the right, with matching success tables for
 one through four balls (98/95/93/92% versus 92/63/46/25%). Both robots have

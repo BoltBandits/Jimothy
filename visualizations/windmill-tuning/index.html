@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jimothee · Fine-tuning the windmill with field data</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <nav aria-label="Windmill tuning links"><div><a href="../engineering/index.html">Engineering process</a><a href="../strategy/index.html">Shooting strategy</a></div><div><a href="windmill-tuning.png" download>Save PNG</a><a href="windmill-tuning.svg" download>Save SVG</a></div></nav>
+    <figure class="poster">
+      <img src="windmill-tuning.svg" width="1800" height="1700" alt="Fine-tuning the windmill with field data. Four engineering steps: analyze data, iterate, build and deploy, run and measure. Includes ten four-ball RPM trial plots and the average burst timing graph for 28 sustained feeds across two Red TeleOp runs. Dashed vertical lines at minus 0.2025 mark the preset with the lowest average on both timing plots. Repeat testing and observation guide further tuning. Minimize four-ball burst time while preserving accuracy.">
+      <figcaption>We collect data, analyze it alongside what we observe on the field, change the implementation, and measure again. These trials guided our selection of <strong>−0.2025 windmill power</strong> to minimize four-ball burst time. The same data helps us decide what to refine in the next iteration.</figcaption>
+    </figure>
+
+    <section class="section" aria-labelledby="selection-heading">
+      <p class="eyebrow">From collected data to a code setting</p>
+      <h1 id="selection-heading">Find the feed setting that gets four balls out quickly and reliably.</h1>
+      <p class="intro">The fastest windmill command does not necessarily produce the fastest burst. We test different presets, observe how the balls move through the mechanism, and compare shooter RPM with the feed timeline. Repeated measurements help us find the setting that works best in practice.</p>
+      <div class="metrics">
+        <div><span>Selected commanded power</span><strong>−0.2025</strong><p>Already configured as the TeleOp default</p></div>
+        <div><span>Evidence across two Red TeleOp runs</span><strong>28 feeds</strong><p>10 presets, with 2–4 trials per preset</p></div>
+        <div><span>Selection from the supplied graph</span><strong>Lowest means</strong><p>Last distinct dip onset and feed shutoff</p></div>
+      </div>
+      <p class="choice"><strong>Our selected optimum for these trials is −0.2025.</strong> It has the lowest mean on both timing plots. We used the collected evidence to select the default, then continue testing and fine-tuning to reduce the time to shoot a four-ball burst while keeping shooting accuracy high.</p>
+    </section>
+
+    <section class="section" aria-labelledby="cycle-heading">
+      <p class="eyebrow">The engineering process applied to one mechanism</p>
+      <h2 id="cycle-heading">Data and observation drive every iteration.</h2>
+      <ol class="steps">
+        <li><span class="step-number">1</span><div><h3>Analyze data</h3><p>Collect commanded windmill power, measured shooter RPM, feed start, and feed shutoff. Plot the readings on the same timeline. Compare the data with field observations or video to understand how the mechanism behaves and when the balls leave.</p><p>Codex helps inspect the logs and organize the comparisons. The ten-trial plot shows the shape of each run; the average-timing plot brings repeated runs together.</p></div></li>
+        <li><span class="step-number">2</span><div><h3>Iterate on the solution</h3><p>Observe the dips, speed recovery, and variation between trials. Compare averages as well as individual runs. Use those findings to choose a better feed command and decide what to adjust next.</p><p>Here, −0.2025 produced the lowest mean timing markers among the tested presets. Increasing the command’s magnitude did not consistently shorten the burst, so we used the measured results to guide the choice.</p></div></li>
+        <li><span class="step-number">3</span><div><h3>Build and deploy</h3><p>Put the selected value into the implementation, track the change in GitHub, build with Android Studio, and deploy with adb. Keep the code version alongside the test notes so we know which setting produced each result.</p><p>The existing preset list already makes −0.2025 the default in <code>RedTeleOp</code>. This case study documents that selection and its evidence.</p></div></li>
+        <li><span class="step-number">4</span><div><h3>Run, measure, and fine-tune</h3><p>Repeat four-ball tests under comparable conditions. Observe the full burst, record how many balls score, and measure the elapsed time. Compare new logs with earlier trials, then feed the results into the next analysis.</p><p>The selected preset has two trials in this dataset. More repeated runs and nearby settings help us check consistency and fine-tune the result.</p></div></li>
+      </ol>
+      <p class="takeaway">Collect → analyze → observe → iterate → fine-tune → repeat.</p>
+    </section>
+
+    <section class="section" aria-labelledby="graphs-heading">
+      <p class="eyebrow">The evidence used in the visualization</p>
+      <h2 id="graphs-heading">Read the timing together with what happens on the robot.</h2>
+      <div class="graph-notes">
+        <article><h3>Ten four-ball RPM trials</h3><p>Each panel shows one commanded windmill power. RPM dips indicate load on the shooter, and the dashed line marks feed shutoff. Comparing the traces helps us see when loading repeats and whether separate dips overlap.</p><a href="../windmill-four-ball-burst-traces.png">Open the original RPM graph →</a></article>
+        <article><h3>Average burst timing</h3><p>The points show individual trials; diamonds show the means. The top plot marks the start of the last distinct RPM dip, and the bottom marks when the driver’s windmill command ends. The dashed vertical line highlights −0.2025, the preset with the lowest mean on both plots.</p><a href="windmill-average-burst-timing-marked.png">Open the timing graph with the best average marked →</a></article>
+      </div>
+      <details><summary>Expand both graphs</summary><figure><img src="../windmill-four-ball-burst-traces.png" width="1980" height="1800" alt="Original supplied graph: shooter motor RPM during ten four-ball trials, one panel for each commanded windmill power. Dashed lines mark feed shutoff."><figcaption>Original ten-trial RPM graph, preserved without changing the axes or data.</figcaption></figure><figure><img src="windmill-average-burst-timing-marked.svg" width="1980" height="1386" alt="Average burst timing across 28 sustained feeds, with a dashed vertical line at minus 0.2025 in both panels to highlight the preset with the lowest mean timing."><figcaption>28 sustained feeds across two Red TeleOp runs. The dashed vertical line marks the best-average preset, −0.2025. <a href="../windmill-average-burst-timing.png">Original timing graph</a> · <a href="windmill-average-burst-timing-marked.png" download>Save marked PNG</a> · <a href="windmill-average-burst-timing-marked.svg" download>Save marked SVG</a></figcaption></figure></details>
+      <p class="measurement-note"><strong>What these measurements tell us:</strong> last-dip onset and feed shutoff are useful timing markers. Overlapping RPM dips can contain several shots, and the end of a driver command is separate from the last ball leaving. Field observation or video confirms the four-ball completion time and shooting outcomes. The graphs retain their original shooter motor RPM units; commanded power is a servo setting, not a measured windmill speed.</p>
+      <p class="principle">The optimization goal is the shortest reliable four-ball burst. Shooting speed must never come at the cost of accuracy.</p>
+    </section>
+    <footer><a href="tuning-data.json">Selection, trial counts and source metadata</a><a href="../shooting-comparison/index.html">Shooting accuracy and RPM comparison</a><a href="README.md">Case-study documentation</a></footer>
+  </main>
+</body>
+</html>
