@@ -10,6 +10,8 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
+import java.util.List;
+
 /**
  * Red-side upgraded TeleOp with a continuously spinning, distance-adjusted shooter.
  * Right bumper remains the driver's command to feed balls with the windmill.
@@ -20,9 +22,7 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
             -0.16, -0.17, -0.18, -0.19, -0.2025, -0.215, -0.225, -0.235, -0.2425, -0.25
     };
     private static final int DEFAULT_WINDMILL_POWER_INDEX = 4;
-    private static final double IDLE_REVERSE_INTERVAL_SECONDS = 3.0;
-    private static final double IDLE_REVERSE_DURATION_SECONDS = 0.25;
-    private final ElapsedTime idleWindmillTimer = new ElapsedTime();
+    private static final double IDLE_REVERSE_POWER = 0.10;
     private int windmillPowerIndex = DEFAULT_WINDMILL_POWER_INDEX;
     private boolean lastWindmillUp;
     private boolean lastWindmillDown;
@@ -102,6 +102,7 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     private TargetObservation lastValidTarget = TargetObservation.none();
     private long lastValidTargetNanos;
     private boolean lastReadyToShoot;
+    private boolean uprightTagVisible;
     private boolean pendingReadyToShoot;
     private boolean displayedReadyToShoot;
     private long pendingReadySinceNanos;
@@ -153,7 +154,6 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
 
     @Override
     public void start() {
-        idleWindmillTimer.reset();
         feedBurstId = 0;
         feedWasRunning = false;
         windmillPowerIndex = DEFAULT_WINDMILL_POWER_INDEX;
@@ -165,9 +165,6 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     @Override
     public void loop() {
         updateWindmillFeedPower();
-        if (gamepad2.right_bumper || gamepad2.left_bumper) {
-            idleWindmillTimer.reset();
-        }
         updateOdometry();
         super.loop();
         updateTargetMap();
@@ -179,7 +176,7 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
             feedBurstId++;
             feedStartedAt = sampleTime;
         }
-        double logPeriod = windmillPower != 0.0 || gamepad2.right_bumper
+        double logPeriod = gamepad2.right_bumper || gamepad2.left_bumper
                 ? FEED_LOG_PERIOD_SECONDS : VIBRATION_LOG_PERIOD_SECONDS;
         if (feedChanged || vibrationLogTimer.seconds() >= logPeriod) {
             vibrationLogTimer.reset();
@@ -268,8 +265,16 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     }
 
     @Override
-    protected boolean showRedWhenNotReady() {
-        return true;
+    protected Light targetIndicator(boolean readyToShoot) {
+        if (!uprightTagVisible) {
+            return Light.RED;
+        }
+        return readyToShoot ? Light.GREEN : Light.ORANGE;
+    }
+
+    @Override
+    protected boolean useAuxiliaryIndicators() {
+        return false;
     }
 
     @Override
@@ -291,18 +296,13 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
 
     @Override
     protected double leftTriggerWindmillPower(double trigger) {
-        // The trigger controls the intake without interrupting the idle pulse.
+        // The trigger controls the intake without interrupting idle reverse.
         return idleWindmillPower();
     }
 
     @Override
     protected double idleWindmillPower() {
-        double idleSeconds = idleWindmillTimer.seconds();
-        if (idleSeconds >= IDLE_REVERSE_INTERVAL_SECONDS
-                && idleSeconds % IDLE_REVERSE_INTERVAL_SECONDS < IDLE_REVERSE_DURATION_SECONDS) {
-            return leftBumperWindmillPower();
-        }
-        return 0.0;
+        return Math.copySign(IDLE_REVERSE_POWER, leftBumperWindmillPower());
     }
 
     @Override
@@ -340,7 +340,7 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     protected boolean showAprilTags() {
         // Refresh after the launcher command so readiness uses the latest pose
         // and measured flywheel velocity.
-        target = findBestRedScoringTarget();
+        target = findBestRedScoringTarget(true);
         double actualVelocity = launcher == null ? 0.0 : Math.abs(launcher.getVelocity());
         double ticksPerRevolution = launcher == null
                 ? 1.0 : launcher.getMotorType().getTicksPerRev();
@@ -351,7 +351,8 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
         double minimumReadyDistance = minimumReadyDistance(target);
         boolean distanceReady = target.hasRange
                 && target.rangeInches >= minimumReadyDistance;
-        boolean instantaneousReady = target.angleReady && distanceReady && atSpeed;
+        boolean targetUpright = isUpright(target.rollDegrees);
+        boolean instantaneousReady = targetUpright && target.angleReady && distanceReady && atSpeed;
         long now = System.nanoTime();
         if (instantaneousReady != pendingReadyToShoot) {
             pendingReadyToShoot = instantaneousReady;
@@ -363,7 +364,7 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
                 && (now - pendingReadySinceNanos) / 1_000_000_000.0 >= confirmSeconds) {
             displayedReadyToShoot = pendingReadyToShoot;
         }
-        boolean readyToShoot = displayedReadyToShoot;
+        boolean readyToShoot = targetUpright && displayedReadyToShoot;
         boolean feedRequested = gamepad2.right_bumper;
         if (feedRequested && !lastFeedRequested) {
             burstStartRpm = Double.NaN;
@@ -579,19 +580,32 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
         return angle;
     }
 
-    private TargetObservation findBestRedScoringTarget() {
+    private TargetObservation findBestRedScoringTarget(boolean reportDetections) {
+        uprightTagVisible = false;
+        if (reportDetections) {
+            telemetry.addData("Camera", webcamPortal == null
+                    ? "Webcam unavailable" : webcamPortal.getCameraState());
+        }
         if (aprilTags == null || webcamPortal == null) {
             return TargetObservation.none();
         }
 
         TargetObservation best = TargetObservation.none();
-        for (AprilTagDetection detection : aprilTags.getDetections()) {
+        List<AprilTagDetection> detections = aprilTags.getDetections();
+        if (reportDetections) {
+            telemetry.addData("AprilTag detections", detections.size());
+        }
+        for (AprilTagDetection detection : detections) {
             boolean allianceTarget = false;
             boolean mirroredTarget = false;
             String name = defaultTargetName();
+            String identity = detection.getClass().getSimpleName();
             if (detection instanceof AprilTagClusterDetection) {
                 AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
                 name = cluster.metadata == null ? "unknown cluster" : cluster.metadata.name;
+                if (reportDetections) {
+                    identity = name + " (" + cluster.percentClusterFound + "% visible)";
+                }
                 // The SDK cluster solver returns the cluster-origin pose, not
                 // the center of whichever member tag happened to be visible.
                 // Its registered member offsets reconstruct the same physical
@@ -606,14 +620,32 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
                 name = single.metadata == null
                         ? targetNameForSingleTag(single.id) + " tag " + single.id
                         : single.metadata.name;
+                if (reportDetections) {
+                    identity = "ID " + single.id + " (" + name + ")";
+                }
             }
 
-            if (!allianceTarget || detection.ftcPose == null
-                    || !Double.isFinite(detection.ftcPose.range)
-                    || detection.ftcPose.range <= 0.0) {
+            boolean hasRange = detection.ftcPose != null
+                    && Double.isFinite(detection.ftcPose.range)
+                    && detection.ftcPose.range > 0.0;
+            boolean accepted = allianceTarget && hasRange;
+            if (reportDetections) {
+                String status = !allianceTarget ? "outside target filter"
+                        : !hasRange ? "no usable distance" : "eligible for aim";
+                if (detection.ftcPose == null) {
+                    telemetry.addData("Tag " + identity, "%s | no pose", status);
+                } else {
+                    telemetry.addData("Tag " + identity,
+                            "%s | %.1f in | bearing %+.1f° | roll %+.1f°",
+                            status, detection.ftcPose.range, detection.ftcPose.bearing,
+                            detection.ftcPose.roll);
+                }
+            }
+            if (!accepted) {
                 continue;
             }
 
+            uprightTagVisible |= isUpright(detection.ftcPose.roll);
             TargetObservation candidate = new TargetObservation(name,
                     detection.ftcPose.range, detection.ftcPose.bearing,
                     detection.ftcPose.yaw, detection.ftcPose.roll,
@@ -626,8 +658,13 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
         return best;
     }
 
+    private static boolean isUpright(double rollDegrees) {
+        // Allow angled approaches while rejecting sideways and inverted targets.
+        return Math.abs(Math.IEEEremainder(rollDegrees, 360.0)) < 90.0;
+    }
+
     private TargetObservation findTargetWithMemory() {
-        TargetObservation liveTarget = findBestRedScoringTarget();
+        TargetObservation liveTarget = findBestRedScoringTarget(false);
         long now = System.nanoTime();
         if (liveTarget.hasRange) {
             lastValidTarget = liveTarget;

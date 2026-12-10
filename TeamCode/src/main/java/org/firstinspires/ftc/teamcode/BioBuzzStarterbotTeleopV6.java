@@ -80,11 +80,12 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
     private static final String GOBILDA_LIGHT_HUB = "Expansion Hub 2";
     private static final int GOBILDA_LIGHT_PORT = 0;
     // Y returns the arm to its starting position; X moves it to the down position.
-    private static final double ARM_START_POSITION = 0.5;
+    private static final double ARM_START_POSITION = 0.54;
     private static final double ARM_DOWN_POSITION = 0.05;
     private static final double ARM_CALIBRATION_STEP = 0.1;
     private static final double GOBILDA_OFF = 0.0;
     private static final double GOBILDA_RED = 0.279;
+    private static final double GOBILDA_ORANGE = 0.333;
     private static final double GOBILDA_GREEN = 0.500;
     private static final double GOBILDA_BLUE = 0.611;
     private static final List<Blinker.Step> SOLID_OFF =
@@ -108,6 +109,7 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
     private List<LynxModule> hubs;
     private ServoController gobildaLightServos;
     private Servo flowerArm;
+    private Servo secondFlowerArm;
     protected double launcherMaxVelocity;
     protected double launcherNormalVelocity;
     protected double launcherTurboVelocity;
@@ -127,7 +129,7 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
     private boolean lastArmDpadLeft;
     private boolean lastArmDpadRight;
 
-    private enum Light { OFF, RED, GREEN, BLUE }
+    protected enum Light { OFF, RED, ORANGE, GREEN, BLUE }
     // null until the first loop so the lights are always set once.
     private Light currentLight = null;
 
@@ -164,6 +166,10 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
         hubs = hardwareMap.getAll(LynxModule.class);
         gobildaLightServos = hardwareMap.tryGet(ServoController.class, GOBILDA_LIGHT_HUB);
         flowerArm = hardwareMap.tryGet(Servo.class, "flower_arm");
+        secondFlowerArm = hardwareMap.tryGet(Servo.class, "flower_arm_2");
+        if (secondFlowerArm != null) {
+            secondFlowerArm.setDirection(Servo.Direction.FORWARD);
+        }
         if (flowerArm != null) {
             flowerArm.setDirection(Servo.Direction.REVERSE);
             armPosition = flowerArm.getPosition();
@@ -297,10 +303,8 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
                 : String.format("%.2f (gp2 D-pad left/right; X=down, Y=up)",
                         armPosition));
         boolean targetAligned = showAprilTags();
-        showLight(targetAligned ? Light.GREEN
-                : showRedWhenNotReady() ? Light.RED : Light.OFF);
-        telemetry.addData("Lights", "%s (requires visible upright %s AprilTag)",
-                currentLight, targetAllianceName());
+        showLight(targetIndicator(targetAligned));
+        telemetry.addData("Target indicator", currentLight);
         telemetry.addData("Controls", controlsDescription());
     }
 
@@ -419,17 +423,24 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
             armPosition = Range.clip(armPosition
                     + (dpadRightPressed ? ARM_CALIBRATION_STEP : -ARM_CALIBRATION_STEP),
                     0.0, 1.0);
-            flowerArm.setPosition(armPosition);
+            setFlowerArmPosition();
             return;
         }
 
         // Ignore contradictory input so pressing both buttons cannot make the arm jump.
         if (gamepad2.x && !gamepad2.y) {
             armPosition = ARM_DOWN_POSITION;
-            flowerArm.setPosition(armPosition);
+            setFlowerArmPosition();
         } else if (gamepad2.y && !gamepad2.x) {
             armPosition = ARM_START_POSITION;
-            flowerArm.setPosition(armPosition);
+            setFlowerArmPosition();
+        }
+    }
+
+    private void setFlowerArmPosition() {
+        flowerArm.setPosition(armPosition);
+        if (secondFlowerArm != null) {
+            secondFlowerArm.setPosition(armPosition);
         }
     }
 
@@ -437,41 +448,52 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
     // normal status pattern for OFF can look like a camera-positive green light.
     // Position commands enable only their target ports; do not globally enable
     // unconfigured servo ports on the Expansion Hub.
+    protected Light targetIndicator(boolean targetAligned) {
+        return targetAligned ? Light.GREEN : showRedWhenNotReady() ? Light.RED : Light.OFF;
+    }
+
+    protected boolean useAuxiliaryIndicators() {
+        return true;
+    }
+
     private void showLight(Light light) {
         boolean changed = light != currentLight;
         boolean hadPattern = currentLight != null;
         Light previousLight = currentLight;
         currentLight = light;
         if (changed) {
+            Light auxiliaryLight = useAuxiliaryIndicators() ? light : Light.OFF;
             for (LynxModule hub : hubs) {
                 if (hadPattern) {
                     hub.popPattern();
                 }
-                if (light == Light.RED) {
+                if (auxiliaryLight == Light.RED) {
                     hub.pushPattern(SOLID_RED);
-                } else if (light == Light.GREEN) {
+                } else if (auxiliaryLight == Light.GREEN) {
                     hub.pushPattern(SOLID_GREEN);
-                } else if (light == Light.BLUE) {
+                } else if (auxiliaryLight == Light.BLUE) {
                     hub.pushPattern(SOLID_BLUE);
                 } else {
                     hub.pushPattern(SOLID_OFF);
                 }
             }
-            if (light == Light.RED) {
+            if (auxiliaryLight == Light.RED) {
                 gamepad2.setLedColor(1.0, 0.0, 0.0, Gamepad.LED_DURATION_CONTINUOUS);
-            } else if (light == Light.GREEN) {
+            } else if (auxiliaryLight == Light.GREEN) {
                 gamepad2.setLedColor(0.0, 1.0, 0.0, Gamepad.LED_DURATION_CONTINUOUS);
-            } else if (light == Light.BLUE) {
+            } else if (auxiliaryLight == Light.BLUE) {
                 gamepad2.setLedColor(0.0, 0.0, 1.0, Gamepad.LED_DURATION_CONTINUOUS);
             } else {
                 gamepad2.setLedColor(0.0, 0.0, 0.0, Gamepad.LED_DURATION_CONTINUOUS);
             }
-            if (previousLight == Light.RED && light == Light.GREEN) {
+            if ((previousLight == Light.RED || previousLight == Light.ORANGE)
+                    && light == Light.GREEN) {
                 // Couple driver feedback to the actual displayed transition. A
                 // strong, explicit command is more noticeable than rumbleBlips
                 // and works independently of the targeting implementation.
                 gamepad2.rumble(1.0, 1.0, 750);
-                RobotLog.ii(TAG, "GAMEPAD2_READY_FEEDBACK red_to_green rumble=750ms");
+                RobotLog.ii(TAG, "GAMEPAD2_READY_FEEDBACK %s_to_green rumble=750ms",
+                        previousLight == Light.RED ? "red" : "orange");
             }
         }
         if (gobildaLightServos != null) {
@@ -480,6 +502,7 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
             } else {
                 gobildaLightServos.setServoPosition(GOBILDA_LIGHT_PORT,
                         light == Light.RED ? GOBILDA_RED
+                                : light == Light.ORANGE ? GOBILDA_ORANGE
                                 : light == Light.GREEN ? GOBILDA_GREEN : GOBILDA_BLUE);
             }
         }
