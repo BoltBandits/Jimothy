@@ -25,6 +25,11 @@ public class RedCenterAutonomous extends BioBuzzForward30Auto {
     }
 
     @Override
+    protected double firstIntakeFinishTimeoutSeconds() {
+        return 1.7;
+    }
+
+    @Override
     protected boolean keepIntakeRunningThroughSecondShot() {
         return true;
     }
@@ -67,6 +72,11 @@ public class RedCenterAutonomous extends BioBuzzForward30Auto {
     @Override
     protected boolean holdHeadingDuringFlowerPickup() {
         return true;
+    }
+
+    @Override
+    protected double flowerPickupHoldSeconds() {
+        return 1.0;
     }
 
     @Override

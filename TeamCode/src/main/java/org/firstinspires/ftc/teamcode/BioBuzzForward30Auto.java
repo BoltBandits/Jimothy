@@ -698,7 +698,11 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         startIntake();
         return driveToPose(RED_FIRST_INTAKE_FINISH_X_INCHES, RED_FIRST_INTAKE_FINISH_Y_INCHES,
                 RED_FIRST_INTAKE_FINISH_HEADING_DEGREES, "Drive to first intake finish pose",
-                0.75, Math.toRadians(4.0), true, RED_FIRST_INTAKE_TIMEOUT_SECONDS);
+                0.75, Math.toRadians(4.0), true, firstIntakeFinishTimeoutSeconds());
+    }
+
+    protected double firstIntakeFinishTimeoutSeconds() {
+        return RED_FIRST_INTAKE_TIMEOUT_SECONDS;
     }
 
     private boolean moveToIntakePosition(boolean second) {
@@ -792,8 +796,8 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 entry.endX(), entry.endY(), fieldStartY() - 59.0, centerY,
                 fieldStartY() - 83.0, centerY, fieldStartY() - 107.28842884, centerY,
                 centerHeading, centerHeading);
-        double shotX = fieldStartY() - 115.86436762999267;
-        double shotY = 52.75004023423325 - fieldStartX();
+        double shotX = fieldStartY() - 117.86162669950181;
+        double shotY = 52.64536832174737 - fieldStartX();
         double controlX = fieldStartY() - 113.3906002;
         // Express the Pedro export's quadratic as an equivalent cubic.
         AutoBezierCurve exit = new AutoBezierCurve(underHive.endX(), underHive.endY(),
@@ -852,6 +856,17 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                         "Advance to the flower with the arm down", 0.50, pickupHeadingTolerance, true, 2.0)) {
                     return false;
                 }
+                double holdSeconds = flowerPickupHoldSeconds();
+                if (holdSeconds > 0.0) {
+                    shootingState = "HOLDING AT FLOWER WITH INTAKE RUNNING";
+                    RobotLog.ii(TAG, "FLOWER_PICKUP_HOLD id=%s seconds=%.2f", runId, holdSeconds);
+                    ElapsedTime holdTimer = new ElapsedTime();
+                    while (holdTimer.seconds() < holdSeconds) {
+                        if (!autonomousMayContinue()) return false;
+                        idle();
+                    }
+                    return autonomousMayContinue();
+                }
                 updatePose();
                 // Base the retry on the measured arrival so a short move does not cancel the retreat.
                 double overshoot = Math.max(0.0, (x - flowerX) * forwardX + (y - flowerY) * forwardY);
@@ -899,6 +914,10 @@ public class BioBuzzForward30Auto extends LinearOpMode {
 
     protected boolean holdHeadingDuringFlowerPickup() {
         return false;
+    }
+
+    protected double flowerPickupHoldSeconds() {
+        return 0.0;
     }
 
     private double aimAndFeedWhileMoving() {

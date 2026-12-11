@@ -155,8 +155,8 @@
                              "waitAfterName":  "",
                              "kind":  "atomic",
                              "endPoint":  {
-                                              "x":  52.75004023423325,
-                                              "y":  115.86436762999267
+                                              "x":  52.64536832174737,
+                                              "y":  117.86162669950181
                                           },
                              "controlPoints":  [
                                                    {
@@ -197,46 +197,6 @@
       "id": "main-nominal-15",
       "color": "#92db72",
       "name": "Advance to fixed flower pickup pose (robot heading 180°)",
-      "locked": false,
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": "",
-      "kind": "atomic",
-      "endPoint": {
-        "x": 52.2816,
-        "y": 125.8305
-      },
-      "controlPoints": [],
-      "heading": {
-        "type": "constant",
-        "degrees": 90
-      }
-    },
-    {
-      "id": "main-nominal-flower-back-1",
-      "color": "#92db72",
-      "name": "Back up 3 inches from the flower",
-      "locked": false,
-      "waitBeforeMs": 0,
-      "waitAfterMs": 0,
-      "waitBeforeName": "",
-      "waitAfterName": "",
-      "kind": "atomic",
-      "endPoint": {
-        "x": 52.2816,
-        "y": 122.8305
-      },
-      "controlPoints": [],
-      "heading": {
-        "type": "constant",
-        "degrees": 90
-      }
-    },
-    {
-      "id": "main-nominal-flower-forward-1",
-      "color": "#92db72",
-      "name": "Return 3 inches to the fixed flower pickup pose",
       "locked": false,
       "waitBeforeMs": 0,
       "waitAfterMs": 0,
@@ -358,15 +318,17 @@
     },
     {
       "kind": "path",
+      "lineId": "main-nominal-face-flower"
+    },
+    {
+      "kind": "path",
       "lineId": "main-nominal-15"
     },
     {
-      "kind": "path",
-      "lineId": "main-nominal-flower-back-1"
-    },
-    {
-      "kind": "path",
-      "lineId": "main-nominal-flower-forward-1"
+      "kind": "wait",
+      "id": "red-center-flower-hold",
+      "name": "Hold at the flower with the intake running",
+      "durationMs": 1000
     },
     {
       "kind": "path",
