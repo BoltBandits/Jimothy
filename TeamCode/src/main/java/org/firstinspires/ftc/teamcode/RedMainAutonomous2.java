@@ -6,6 +6,11 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 @Autonomous(name = "Red Main Autonomous 2", group = "Jimothy")
 public class RedMainAutonomous2 extends BioBuzzForward30Auto {
     @Override
+    protected boolean usesCapturedSecondShootingPose() {
+        return false;
+    }
+
+    @Override
     protected AutoBezierCurve firstIntakeCurve() {
         return MainNominal2Curves.FIRST_INTAKE;
     }

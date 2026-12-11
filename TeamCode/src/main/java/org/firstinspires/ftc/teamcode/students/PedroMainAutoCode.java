@@ -6,12 +6,14 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.paths.Path;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 /**
  * Pedro version of Red Autonomous Mode using Pedro-Main-Auto.pp.json.
  * The second intake curve is split at Red Autonomous Mode's 25% arm-raise point.
  */
+@Disabled
 @Autonomous(name = "Pedro Main Auto Code", group = "PedroTests")
 public class PedroMainAutoCode extends LinearOpMode {
     private ShooterSystem shooterSystem;

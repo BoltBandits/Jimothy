@@ -6,9 +6,11 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+@Disabled
 @Autonomous(name = "Pedro Main Auto Red", group = "PedroTests")
 public class PedroMainAutoRed extends LinearOpMode {
     private static final double TAG_WAIT_SECONDS = 5.0;
@@ -112,12 +114,12 @@ public class PedroMainAutoRed extends LinearOpMode {
             telemetry.addData("Tag scan", "%.1f / %.1f sec", tagTimer.seconds(), TAG_WAIT_SECONDS);
             telemetry.update();
             if (tag.found) {
-                shooterSystem.shootForRange(this, tag.rangeInches, 0.97, 4.0);
+                shooterSystem.shootForRange(this, tag.rangeInches, 0.97, 0.93, 4.0);
                 return;
             }
             idle();
         }
-        shooterSystem.shoot(this, FALLBACK_SPEED_FRACTION, 0.97, 4.0);
+        shooterSystem.shoot(this, FALLBACK_SPEED_FRACTION, 0.97, 0.93, 4.0);
     }
 
     /** Drives one Pedro path to completion before the next command begins. */

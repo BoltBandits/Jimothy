@@ -7,12 +7,14 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.students.Constants;
 import static com.pedropathing.api.Paths.line;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+@Disabled
 @Autonomous(group = "PedroTests")
 public class TaraPedroPath extends LinearOpMode {
     double distance = 48;

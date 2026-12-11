@@ -8,6 +8,9 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.Range;
+
+import org.firstinspires.ftc.teamcode.RedTeleOp;
 
 /** Reusable closed-loop shooter and windmill controller for autonomous OpModes. */
 public class ShooterSystem {
@@ -48,21 +51,27 @@ public class ShooterSystem {
 
     public boolean shoot(LinearOpMode opMode, double speedFraction,
                          double readyFraction, double shootSeconds) {
+        return shoot(opMode, speedFraction, readyFraction, readyFraction, shootSeconds);
+    }
+
+    public boolean shoot(LinearOpMode opMode, double speedFraction,
+                         double readyFraction, double pauseFraction, double shootSeconds) {
         double targetVelocity = speedFraction * maxTicksPerSecond;
-        return shootAtVelocity(opMode, targetVelocity, readyFraction, shootSeconds);
+        return shootAtVelocity(opMode, targetVelocity, readyFraction, pauseFraction, shootSeconds);
     }
 
     /** Shoots using Red TeleOp's AprilTag-distance-to-RPM calibration. */
     public boolean shootForRange(LinearOpMode opMode, double rangeInches,
-                                 double readyFraction, double shootSeconds) {
-        double targetRpm = shooterRpmForRange(rangeInches);
+                                 double readyFraction, double pauseFraction, double shootSeconds) {
+        double targetRpm = shooterRpmForRange(rangeInches) * RedTeleOp.SHOOTER_SPEED_SCALE;
         double targetVelocity = targetRpm * shooter.getMotorType().getTicksPerRev() / 60.0;
-        return shootAtVelocity(opMode, targetVelocity, readyFraction, shootSeconds);
+        return shootAtVelocity(opMode, targetVelocity, readyFraction, pauseFraction, shootSeconds);
     }
 
     private boolean shootAtVelocity(LinearOpMode opMode, double targetVelocity,
-                                    double readyFraction, double shootSeconds) {
+                                    double readyFraction, double pauseFraction, double shootSeconds) {
         double readyVelocity = readyFraction * targetVelocity;
+        double pauseVelocity = pauseFraction * targetVelocity;
         shooter.setVelocity(targetVelocity);
 
         ElapsedTime spinupTimer = new ElapsedTime();
@@ -87,9 +96,11 @@ public class ShooterSystem {
         }
 
         ElapsedTime shootTimer = new ElapsedTime();
+        boolean readyToFeed = true;
         while (opMode.opModeIsActive() && shootTimer.seconds() < shootSeconds) {
             shooter.setVelocity(targetVelocity);
-            boolean readyToFeed = Math.abs(shooter.getVelocity()) >= readyVelocity;
+            double actualVelocity = Math.abs(shooter.getVelocity());
+            readyToFeed = actualVelocity >= (readyToFeed ? pauseVelocity : readyVelocity);
             windmill.setPower(readyToFeed ? WINDMILL_FEED_POWER : 0.0);
             opMode.idle();
         }

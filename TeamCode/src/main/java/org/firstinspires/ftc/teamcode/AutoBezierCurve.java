@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
 /** Cubic geometry in the autonomous odometry frame (inches, radians). */
-final class AutoBezierCurve {
+final class AutoBezierCurve implements AutoDrivePath {
     private static final int SAMPLES = 256;
     private final double[] controlX = new double[4];
     private final double[] controlY = new double[4];
@@ -10,10 +10,21 @@ final class AutoBezierCurve {
     private final double[] distance = new double[SAMPLES + 1];
     private final double startHeading;
     private final double headingChange;
+    private final double holdHeading;
+    private final double holdStart;
+    private final double holdEnd;
 
     AutoBezierCurve(double startX, double startY, double cp1X, double cp1Y,
                     double cp2X, double cp2Y, double endX, double endY,
                     double startHeadingDegrees, double endHeadingDegrees) {
+        this(startX, startY, cp1X, cp1Y, cp2X, cp2Y, endX, endY,
+                startHeadingDegrees, endHeadingDegrees, Double.NaN, 0.0, 0.0);
+    }
+
+    AutoBezierCurve(double startX, double startY, double cp1X, double cp1Y,
+                    double cp2X, double cp2Y, double endX, double endY,
+                    double startHeadingDegrees, double endHeadingDegrees,
+                    double holdHeadingDegrees, double holdStartParameter, double holdEndParameter) {
         double[] xs = {startX, cp1X, cp2X, endX};
         double[] ys = {startY, cp1Y, cp2Y, endY};
         System.arraycopy(xs, 0, controlX, 0, 4);
@@ -31,14 +42,17 @@ final class AutoBezierCurve {
                         sampleX[i] - sampleX[i - 1], sampleY[i] - sampleY[i - 1]);
             }
         }
+        holdHeading = Math.toRadians(holdHeadingDegrees);
+        holdStart = distanceAtParameter(holdStartParameter);
+        holdEnd = distanceAtParameter(holdEndParameter);
     }
 
-    double length() { return distance[SAMPLES]; }
-    double endX() { return controlX[3]; }
-    double endY() { return controlY[3]; }
+    public double length() { return distance[SAMPLES]; }
+    public double endX() { return controlX[3]; }
+    public double endY() { return controlY[3]; }
 
     /** Project onto the sampled curve, returning distance along it in inches. */
-    double closestDistance(double x, double y) {
+    public double closestDistance(double x, double y) {
         double bestSquared = Double.POSITIVE_INFINITY;
         double bestDistance = 0.0;
         for (int i = 1; i <= SAMPLES; i++) {
@@ -60,18 +74,37 @@ final class AutoBezierCurve {
         return bestDistance;
     }
 
-    double xAtDistance(double inches) {
+    public double xAtDistance(double inches) {
         return coordinate(controlX, parameterAtDistance(inches));
     }
 
-    double yAtDistance(double inches) {
+    public double yAtDistance(double inches) {
         return coordinate(controlY, parameterAtDistance(inches));
     }
 
     /** Match the visualizer's linear heading interpolation by arc length. */
-    double headingAtDistance(double inches) {
+    public double headingAtDistance(double inches) {
+        if (!Double.isNaN(holdHeading) && length() > 1e-9) {
+            if (inches < holdStart) {
+                return interpolateHeading(startHeading, holdHeading, inches / holdStart);
+            }
+            if (inches <= holdEnd) return holdHeading;
+            return interpolateHeading(holdHeading, startHeading + headingChange,
+                    (inches - holdEnd) / (length() - holdEnd));
+        }
         double fraction = length() < 1e-9 ? 1.0 : clip(inches / length(), 0.0, 1.0);
         return startHeading + fraction * headingChange;
+    }
+
+    private double distanceAtParameter(double parameter) {
+        double sample = clip(parameter, 0.0, 1.0) * SAMPLES;
+        int low = Math.min((int) sample, SAMPLES - 1);
+        return distance[low] + (sample - low) * (distance[low + 1] - distance[low]);
+    }
+
+    private static double interpolateHeading(double from, double to, double fraction) {
+        double delta = to - from;
+        return from + clip(fraction, 0.0, 1.0) * Math.atan2(Math.sin(delta), Math.cos(delta));
     }
 
     private double parameterAtDistance(double inches) {

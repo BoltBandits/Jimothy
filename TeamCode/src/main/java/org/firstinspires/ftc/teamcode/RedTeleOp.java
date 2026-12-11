@@ -32,6 +32,10 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
         return WINDMILL_FEED_POWERS[windmillPowerIndex];
     }
 
+    static double defaultShootingWindmillPower() {
+        return WINDMILL_FEED_POWERS[DEFAULT_WINDMILL_POWER_INDEX];
+    }
+
     private static final String TAG = "RedTeleOpCalibration";
     // Calibrated wheel-RPM anchors. Closed-loop velocity control holds these
     // speeds as battery voltage changes.
@@ -39,7 +43,7 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     private static final double MID_DISTANCE_INCHES = 34.0;
     private static final double LONG_DISTANCE_INCHES = 40.0;
     private static final double FAR_DISTANCE_INCHES = 120.0;
-    private static final double SHOOTER_SPEED_SCALE = 0.855;
+    public static final double SHOOTER_SPEED_SCALE = 0.855;
     private static final double CLOSE_SHOOTER_RPM = 29.0 * SHOOTER_SPEED_SCALE;
     private static final double MID_SHOOTER_RPM = 31.5 * SHOOTER_SPEED_SCALE;
     private static final double LONG_SHOOTER_RPM = 33.0 * SHOOTER_SPEED_SCALE;
@@ -230,33 +234,26 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     protected void updateAutomaticShooterTarget() {
         target = findTargetWithMemory();
         if (target.hasRange) {
-            double targetRpm;
-            if (target.rangeInches <= MID_DISTANCE_INCHES) {
-                double ratio = Range.clip(
-                        (target.rangeInches - CLOSE_DISTANCE_INCHES)
-                                / (MID_DISTANCE_INCHES - CLOSE_DISTANCE_INCHES),
-                        0.0, 1.0);
-                targetRpm = CLOSE_SHOOTER_RPM
-                        + ratio * (MID_SHOOTER_RPM - CLOSE_SHOOTER_RPM);
-            } else if (target.rangeInches <= LONG_DISTANCE_INCHES) {
-                double ratio = Range.clip(
-                        (target.rangeInches - MID_DISTANCE_INCHES)
-                                / (LONG_DISTANCE_INCHES - MID_DISTANCE_INCHES),
-                        0.0, 1.0);
-                targetRpm = MID_SHOOTER_RPM
-                        + ratio * (LONG_SHOOTER_RPM - MID_SHOOTER_RPM);
-            } else {
-                double ratio = Range.clip(
-                        (target.rangeInches - LONG_DISTANCE_INCHES)
-                                / (FAR_DISTANCE_INCHES - LONG_DISTANCE_INCHES),
-                        0.0, 1.0);
-                targetRpm = LONG_SHOOTER_RPM
-                        + ratio * (FAR_SHOOTER_RPM - LONG_SHOOTER_RPM);
-            }
             double ticksPerRevolution = launcher == null
                     ? 1.0 : launcher.getMotorType().getTicksPerRev();
-            launcherTargetVelocity = targetRpm * ticksPerRevolution / 60.0;
+            launcherTargetVelocity = shooterRpmForRange(target.rangeInches) * ticksPerRevolution / 60.0;
         }
+    }
+
+    public static double shooterRpmForRange(double rangeInches) {
+        if (rangeInches <= MID_DISTANCE_INCHES) {
+            double ratio = Range.clip((rangeInches - CLOSE_DISTANCE_INCHES)
+                    / (MID_DISTANCE_INCHES - CLOSE_DISTANCE_INCHES), 0.0, 1.0);
+            return CLOSE_SHOOTER_RPM + ratio * (MID_SHOOTER_RPM - CLOSE_SHOOTER_RPM);
+        }
+        if (rangeInches <= LONG_DISTANCE_INCHES) {
+            double ratio = Range.clip((rangeInches - MID_DISTANCE_INCHES)
+                    / (LONG_DISTANCE_INCHES - MID_DISTANCE_INCHES), 0.0, 1.0);
+            return MID_SHOOTER_RPM + ratio * (LONG_SHOOTER_RPM - MID_SHOOTER_RPM);
+        }
+        double ratio = Range.clip((rangeInches - LONG_DISTANCE_INCHES)
+                / (FAR_DISTANCE_INCHES - LONG_DISTANCE_INCHES), 0.0, 1.0);
+        return LONG_SHOOTER_RPM + ratio * (FAR_SHOOTER_RPM - LONG_SHOOTER_RPM);
     }
 
     @Override

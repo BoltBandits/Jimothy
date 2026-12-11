@@ -6,6 +6,16 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 @Autonomous(name = "Blue Auto Mode", group = "Jimothy")
 public class BlueAutoMode extends BioBuzzForward30Auto {
     @Override
+    protected boolean usesCapturedSecondShootingPose() {
+        return false;
+    }
+
+    @Override
+    protected boolean usesRedTeleOpShooterCalibration() {
+        return false;
+    }
+
+    @Override
     protected String secondShotTargetName() {
         return "BLUE AUDIENCE";
     }
