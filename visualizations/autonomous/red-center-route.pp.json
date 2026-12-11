@@ -328,7 +328,7 @@
       "kind": "wait",
       "id": "red-center-flower-hold",
       "name": "Hold at the flower with the intake running",
-      "durationMs": 1000
+      "durationMs": 800
     },
     {
       "kind": "path",

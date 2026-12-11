@@ -76,7 +76,7 @@ public class RedCenterAutonomous extends BioBuzzForward30Auto {
 
     @Override
     protected double flowerPickupHoldSeconds() {
-        return 1.0;
+        return 0.8;
     }
 
     @Override
