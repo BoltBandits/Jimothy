@@ -1,0 +1,344 @@
+{
+  "version": "2.0.0",
+  "timestamp": "2026-12-11T01:36:54.287Z",
+  "startPoint": {
+    "x": 32.3939,
+    "y": 7.7305,
+    "locked": false,
+    "headingDeg": 270
+  },
+  "lines": [
+    {
+      "id": "clear-front",
+      "color": "#92db72",
+      "name": "Clear the front of the hive",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 31,
+        "y": 29
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 270
+      }
+    },
+    {
+      "id": "west-lane-cw",
+      "color": "#92db72",
+      "name": "Turn clockwise while passing west of the hive base",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 31,
+        "y": 67
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 270,
+        "endDeg": 180
+      }
+    },
+    {
+      "id": "west-lane",
+      "color": "#92db72",
+      "name": "Complete the clockwise turn west of the hive base",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 31,
+        "y": 105
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 180,
+        "endDeg": 90
+      }
+    },
+    {
+      "id": "second-pose",
+      "color": "#92db72",
+      "name": "Drive to second shooting pose",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 52.4119,
+        "y": 117.8305
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 90,
+        "endDeg": 102.6
+      }
+    },
+    {
+      "id": "flower-backoff",
+      "color": "#92db72",
+      "name": "Back up 3 inches from second shot",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 53.066329724,
+        "y": 114.902749714
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 102.6
+      }
+    },
+    {
+      "id": "flower-align",
+      "color": "#92db72",
+      "name": "Center on flower and turn",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 52.4119,
+        "y": 114.902749714
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 102.6,
+        "endDeg": 90
+      }
+    },
+    {
+      "id": "flower-pickup",
+      "color": "#92db72",
+      "name": "Intake at flower and aim if tag is available",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 52.4119,
+        "y": 125.8305
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 90
+      }
+    },
+    {
+      "id": "flower-backup",
+      "color": "#92db72",
+      "name": "Back up 3 inches",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 52.4119,
+        "y": 122.8305
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 90
+      }
+    },
+    {
+      "id": "flower-reseat",
+      "color": "#92db72",
+      "name": "Advance 3 inches to reseat intake",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 52.4119,
+        "y": 125.8305
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 90
+      }
+    },
+    {
+      "id": "flower-retreat",
+      "color": "#92db72",
+      "name": "Retreat 5 inches",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 52.4119,
+        "y": 120.8305
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 90
+      }
+    },
+    {
+      "id": "main-nominal-19",
+      "color": "#ff7698",
+      "name": "Parking Bezier",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 24.4219,
+        "y": 114.4305
+      },
+      "controlPoints": [
+        {
+          "x": 36.0,
+          "y": 125.0
+        },
+        {
+          "x": 26.0,
+          "y": 121.0
+        }
+      ],
+      "heading": {
+        "type": "linear",
+        "startDeg": 90,
+        "endDeg": 144.8
+      }
+    }
+  ],
+  "shapes": [],
+  "sequence": [
+    {
+      "kind": "path",
+      "lineId": "clear-front"
+    },
+    {
+      "kind": "path",
+      "lineId": "west-lane-cw"
+    },
+    {
+      "kind": "path",
+      "lineId": "west-lane"
+    },
+    {
+      "kind": "path",
+      "lineId": "second-pose"
+    },
+    {
+      "kind": "wait",
+      "id": "hive-tip",
+      "name": "Wait for RED SCORING to rise; park at 24.5 s if unconfirmed (variable)",
+      "durationMs": 0
+    },
+    {
+      "kind": "wait",
+      "id": "second-aim",
+      "name": "Align to RED SCORING within 2 degrees and spin up (variable)",
+      "durationMs": 0
+    },
+    {
+      "kind": "wait",
+      "id": "second-feed",
+      "name": "Second shot from first feed, subject to forced park",
+      "durationMs": 4000
+    },
+    {
+      "kind": "wait",
+      "id": "lower-arm",
+      "name": "Lower flower arm",
+      "durationMs": 250
+    },
+    {
+      "kind": "path",
+      "lineId": "flower-backoff"
+    },
+    {
+      "kind": "path",
+      "lineId": "flower-align"
+    },
+    {
+      "kind": "path",
+      "lineId": "flower-pickup"
+    },
+    {
+      "kind": "path",
+      "lineId": "flower-backup"
+    },
+    {
+      "kind": "path",
+      "lineId": "flower-reseat"
+    },
+    {
+      "kind": "path",
+      "lineId": "flower-retreat"
+    },
+    {
+      "kind": "path",
+      "lineId": "main-nominal-19"
+    },
+    {
+      "kind": "wait",
+      "id": "park-aim",
+      "name": "Align to RED SCORING from park (variable)",
+      "durationMs": 0
+    },
+    {
+      "kind": "wait",
+      "id": "park-feed",
+      "name": "Shoot when aligned until 30 s or OpMode stop (variable)",
+      "durationMs": 0
+    }
+  ],
+  "fieldPoints": [],
+  "robot": {
+    "forwardVelocity": 75,
+    "strafeVelocity": 65,
+    "aVelocity": 3.141592653589793,
+    "kFriction": 0.1,
+    "rLength": 16,
+    "rWidth": 16,
+    "drivetrainOffsetX": 0,
+    "drivetrainOffsetY": 0,
+    "safetyMargin": 1,
+    "maxAcceleration": 50,
+    "maxDeceleration": 50
+  },
+  "activePaths": []
+}

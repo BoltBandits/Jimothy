@@ -98,8 +98,11 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     private static final double RED_SCORING_SETTLE_START_DEGREES = 4.0;
     private static final double SIDE_AIM_TRIM_PER_DEGREE = 0.05;
     private static final double MAX_SIDE_AIM_TRIM_DEGREES = 2.0;
+    static final double SHOT_AIM_LEFT_DEGREES = 5.0;
     private static final double STEEP_APPROACH_BEARING_TRIM_DEGREES = 1.0;
     private static final double STEEP_LONG_SHOT_SPEED_INCREASE = 0.02;
+    private static final double VERY_STEEP_MIDRANGE_SPEED_REDUCTION = 0.04;
+    private static final double CLOSE_OBLIQUE_SPEED_REDUCTION = 0.0075;
     private static final double RED_SCORING_LARGE_ERROR_TURN_POWER = 0.24;
     private static final double RED_SCORING_CORNER_MIN_TURN_POWER = 0.14;
     private static final double RED_SCORING_CORNER_BEARING_TRIM_DEGREES = -8.0;
@@ -194,15 +197,12 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
 
     @Override
     protected double initArmCalibrationStep() {
-        return "Red".equals(teleOpAllianceName()) ? 0.01 : super.initArmCalibrationStep();
+        return 0.01;
     }
 
     @Override
     protected double armPresetPosition(boolean raised) {
-        if ("Red".equals(teleOpAllianceName())) {
-            return raised ? 1.0 : 0.57;
-        }
-        return super.armPresetPosition(raised);
+        return raised ? 1.0 : 0.57;
     }
 
     @Override
@@ -362,8 +362,18 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
         // The steep 61-inch batch ran slightly short. Taper toward the closer makes.
         double longShotWeight = Range.clip(Math.min((rangeInches - 57.0) / 3.0,
                 (66.0 - rangeInches) / 5.0), 0.0, 1.0);
-        return velocity * (1.0 + STEEP_LONG_SHOT_SPEED_INCREASE
-                * steepApproachWeight(rollDegrees) * longShotWeight);
+        velocity *= 1.0 + STEEP_LONG_SHOT_SPEED_INCREASE
+                * steepApproachWeight(rollDegrees) * longShotWeight;
+        // Red Scoring at 56–57 inches and -40 to -41 degrees still ran slightly high after the first trim.
+        double midrangeWeight = Range.clip((4.0 - Math.abs(rangeInches - 56.5)) / 3.0, 0.0, 1.0);
+        double verySteepWeight = Range.clip((-rollDegrees - 37.0) / 3.0, 0.0, 1.0);
+        velocity *= 1.0 - VERY_STEEP_MIDRANGE_SPEED_REDUCTION
+                * midrangeWeight * verySteepWeight;
+        // Trim the 48-inch trial at about -22 degrees of roll and taper away from that pose.
+        double closeRangeWeight = Range.clip((3.0 - Math.abs(rangeInches - 48.4)) / 2.0, 0.0, 1.0);
+        double closeRollWeight = Range.clip((7.0 - Math.abs(rollDegrees + 22.0)) / 5.0, 0.0, 1.0);
+        return velocity * (1.0 - CLOSE_OBLIQUE_SPEED_REDUCTION
+                * closeRangeWeight * closeRollWeight);
     }
 
     private static double steepApproachWeight(double rollDegrees) {
@@ -959,7 +969,7 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
         // Positive approach means the robot is on the left and needs less target bearing.
         double sideAimTrim = Range.clip((bearingDegrees - yawDegrees) * SIDE_AIM_TRIM_PER_DEGREE,
                 -MAX_SIDE_AIM_TRIM_DEGREES, MAX_SIDE_AIM_TRIM_DEGREES);
-        return cameraBearingTarget + sideAimTrim;
+        return cameraBearingTarget + sideAimTrim - SHOT_AIM_LEFT_DEGREES;
     }
 
     private static double positiveRollAimWeight(double rangeInches, double calibrationApproachDegrees) {

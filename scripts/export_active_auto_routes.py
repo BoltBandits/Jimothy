@@ -179,6 +179,37 @@ def for_alliance(doc, blue):
     return doc
 
 
+def hive_tip(normal, park_only=False):
+    doc = deepcopy(normal)
+    doc["startPoint"]["x"] = round(doc["startPoint"]["x"] - 23.528, 9)
+    direct = [
+        line("clear-front", "Clear the front of the hive", 31, 29, 270, 270),
+        line("west-lane-cw", "Turn clockwise while passing west of the hive base", 31, 67, 270, 180),
+        line("west-lane", "Complete the clockwise turn west of the hive base", 31, 105, 180, 90),
+        line("second-pose", "Drive to second shooting pose", 52.4119, 117.8305, 90, 102.6),
+    ]
+    doc["sequence"] = [
+        *(path(segment) for segment in direct),
+        wait("hive-tip", "Wait for RED SCORING to rise; park at 24.5 s if unconfirmed (variable)"),
+    ]
+    if park_only:
+        park = doc["lines"][-1]
+        park["heading"]["startDeg"] = 102.6
+        doc["lines"] = [*direct, park]
+        doc["sequence"].append(path(park))
+    else:
+        doc["lines"] = [*direct, *doc["lines"][3:]]
+        for step in normal["sequence"]:
+            if step.get("lineId") == "flower-backoff":
+                doc["sequence"].append(wait("lower-arm", "Lower flower arm", 250))
+                break
+            if step.get("id") in {"second-aim", "second-feed"}:
+                doc["sequence"].append(deepcopy(step))
+        start = next(i for i, step in enumerate(normal["sequence"]) if step.get("lineId") == "flower-backoff")
+        doc["sequence"].extend(deepcopy(normal["sequence"][start:]))
+    return doc
+
+
 def export():
     center = load("red-center-route")
     center["sequence"][0]["name"] = "Use INIT RED AUDIENCE range and spin up at start (variable)"
@@ -193,13 +224,17 @@ def export():
     ]
     normal = standard(center)
     right = right_parking()
+    tip = hive_tip(normal)
+    no_tip = hive_tip(normal, park_only=True)
     routes = {
         "RedCenterAutonomous": center,
         "BioBuzzForward30Auto": normal,
         "RedCenterRightParkingAuto": right,
+        "RedHiveTipAutonomous": tip,
         "BlueCenterAutonomous": for_alliance(center, True),
         "BlueAutonomousMode": for_alliance(normal, True),
         "BlueCenterRightParkingAuto": for_alliance(right, True),
+        "BlueHiveTipAutonomous": for_alliance(tip, True),
         "JimothyJustParkRightSide": park(center, right=True),
         "JimothyJustParkLeftSide": park(center, right=False),
     }
@@ -218,6 +253,10 @@ def export():
         filename = f"{slug}.pp.json"
         files[filename] = json.dumps(routes[klass], indent=2, ensure_ascii=False) + "\n"
         rows.append(f"| {group} | [{name}]({filename}) |")
+    for alliance, project in (("red", no_tip), ("blue", for_alliance(no_tip, True))):
+        files[f"{alliance}-4-hive-tip-park-fallback.pp.json"] = (
+            json.dumps(project, indent=2, ensure_ascii=False) + "\n"
+        )
     files["README.md"] = """# Current autonomous routes
 
 Open these projects in the [Pedro Pathing visualizer](https://visualizer.pedropathing.com/)
@@ -235,6 +274,10 @@ moves are relative to where the robot starts.
 
 Variable alignment and spin-up appear as labeled zero-duration steps. Camera
 corrections, pose tolerances, moving shots, and early parking can change a live run.
+
+The Hive Tip projects show the route when the hive tips. The no-tip branches
+are available as separate [Red fallback](red-4-hive-tip-park-fallback.pp.json)
+and [Blue fallback](blue-4-hive-tip-park-fallback.pp.json) previews.
 
 Run `python scripts/export_active_auto_routes.py` to regenerate these files.
 The Center Right Parking routes use [Main Nominal](../main-nominal.pp.json) as
@@ -257,7 +300,7 @@ def main():
             file = destination / name
             if not file.exists() or file.read_text(encoding="utf-8") != content:
                 raise SystemExit(f"Regenerate {file}")
-        print("All eight autonomous previews match their exports.")
+        print("Autonomous previews match their exports.")
     else:
         destination.mkdir(exist_ok=True)
         for name, content in files.items():
