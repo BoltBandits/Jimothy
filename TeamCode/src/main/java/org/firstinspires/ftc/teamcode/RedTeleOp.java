@@ -89,11 +89,12 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     private static final double READY_SPEED_FRACTION = 0.95;
     private static final double TARGET_MEMORY_SECONDS = 3.0;
     private static final double AUTO_AIM_TOLERANCE_DEGREES = 1.5;
+    private static final double AUTO_AIM_STOP_ERROR_DEGREES = 0.55;
     private static final double AUTO_AIM_FAR_KP = 0.021;
     private static final double AUTO_AIM_MID_KP = 0.015;
     private static final double AUTO_AIM_NEAR_KP = 0.006;
     private static final double RED_SCORING_MIN_TURN_POWER = 0.14;
-    private static final double RED_SCORING_SETTLE_TURN_POWER = 0.06;
+    private static final double RED_SCORING_SETTLE_TURN_POWER = 0.075;
     private static final double RED_SCORING_SETTLE_START_DEGREES = 4.0;
     private static final double SIDE_AIM_TRIM_PER_DEGREE = 0.05;
     private static final double MAX_SIDE_AIM_TRIM_DEGREES = 2.0;
@@ -477,7 +478,7 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
                 : AUTO_AIM_FILTER_ALPHA * rawBearingError
                 + (1.0 - AUTO_AIM_FILTER_ALPHA) * filteredAimErrorDegrees;
         double aimErrorDegrees = filteredAimErrorDegrees;
-        if (target.angleReady) {
+        if (Math.abs(rawBearingError) <= AUTO_AIM_STOP_ERROR_DEGREES) {
             return 0.0;
         }
         if (Math.abs(aimErrorDegrees) <= AUTO_AIM_TOLERANCE_DEGREES
@@ -927,6 +928,52 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
         return id <= 33 ? "RED SCORING" : "RED AUDIENCE";
     }
 
+    static double desiredBearingForPose(double rangeInches, double bearingDegrees,
+                                        double rollDegrees, double yawDegrees, boolean mirroredTarget) {
+        double calibrationApproachDegrees = mirroredTarget ? -rollDegrees : rollDegrees;
+        double baseDesiredBearing = interpolateApproachAngle(
+                calibrationApproachDegrees,
+                NEGATIVE_45_TARGET_BEARING_DEGREES, ZERO_TARGET_BEARING_DEGREES,
+                POSITIVE_45_TARGET_BEARING_DEGREES);
+        double desiredBearing = baseDesiredBearing;
+        double longLeftWeight = longObliqueWeight(rangeInches, -calibrationApproachDegrees);
+        double positiveRollTrimWeight = positiveRollAimWeight(rangeInches, calibrationApproachDegrees);
+        // The first trim helped near +28 degrees, but at +31 degrees all five still missed right.
+        double steepRollWeight = Range.clip((calibrationApproachDegrees - 28.0) / 3.0, 0.0, 1.0)
+                * Range.clip((38.0 - calibrationApproachDegrees) / 7.0, 0.0, 1.0);
+        if (usesScoringCornerCalibration(rangeInches, calibrationApproachDegrees)) {
+            desiredBearing += RED_SCORING_CORNER_BEARING_TRIM_DEGREES;
+        } else {
+            desiredBearing -= RED_SCORING_LONG_LEFT_TRIM_DEGREES * longLeftWeight;
+            desiredBearing -= (RED_SCORING_POSITIVE_ROLL_LEFT_TRIM_DEGREES
+                    + RED_SCORING_STEEP_ROLL_EXTRA_LEFT_TRIM_DEGREES * steepRollWeight)
+                    * positiveRollTrimWeight;
+        }
+        // The steep approach missed toward the same side at 54, 57 and 61 inches.
+        double steepAimWeight = Range.clip(Math.min((rangeInches - 50.0) / 4.0,
+                (66.0 - rangeInches) / 5.0), 0.0, 1.0);
+        desiredBearing += STEEP_APPROACH_BEARING_TRIM_DEGREES
+                * steepApproachWeight(calibrationApproachDegrees) * steepAimWeight;
+        double cameraBearingTarget = mirroredTarget ? -desiredBearing : desiredBearing;
+        // Yaw minus bearing measures the approach from the tag's face normal.
+        // Positive approach means the robot is on the left and needs less target bearing.
+        double sideAimTrim = Range.clip((bearingDegrees - yawDegrees) * SIDE_AIM_TRIM_PER_DEGREE,
+                -MAX_SIDE_AIM_TRIM_DEGREES, MAX_SIDE_AIM_TRIM_DEGREES);
+        return cameraBearingTarget + sideAimTrim;
+    }
+
+    private static double positiveRollAimWeight(double rangeInches, double calibrationApproachDegrees) {
+        // At 55 inches and +29 degrees all five missed right with bearing on target.
+        double nearPositiveRollWeight = Range.clip(Math.min((rangeInches - 50.0) / 4.0,
+                (61.0 - rangeInches) / 5.0), 0.0, 1.0)
+                * Range.clip((calibrationApproachDegrees - 24.0) / 4.0, 0.0, 1.0);
+        // At 64 inches and +35 degrees the first trim had faded and shots landed 3 inches right.
+        double farPositiveRollWeight = Range.clip(Math.min((rangeInches - 56.0) / 3.0,
+                (70.0 - rangeInches) / 5.0), 0.0, 1.0)
+                * Range.clip((calibrationApproachDegrees - 30.0) / 3.0, 0.0, 1.0);
+        return Math.max(nearPositiveRollWeight, farPositiveRollWeight);
+    }
+
     private static final class TargetObservation {
         final boolean visible;
         final boolean hasRange;
@@ -975,43 +1022,10 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
             this.allowedYawErrorDegrees = NEAR_MAX_YAW_ERROR_DEGREES
                     + distanceRatio * (FAR_MAX_YAW_ERROR_DEGREES
                     - NEAR_MAX_YAW_ERROR_DEGREES);
-            double baseDesiredBearing = interpolateApproachAngle(
-                    calibrationApproachDegrees,
-                    NEGATIVE_45_TARGET_BEARING_DEGREES, ZERO_TARGET_BEARING_DEGREES,
-                    POSITIVE_45_TARGET_BEARING_DEGREES);
-            double desiredBearing = baseDesiredBearing;
+            this.desiredBearingDegrees = desiredBearingForPose(
+                    rangeInches, bearingDegrees, rollDegrees, yawDegrees, mirroredTarget);
             double longLeftWeight = longObliqueWeight(rangeInches, -calibrationApproachDegrees);
-            // At 55 inches and +29 degrees all five missed right with bearing on target.
-            double nearPositiveRollWeight = Range.clip(Math.min((rangeInches - 50.0) / 4.0,
-                    (61.0 - rangeInches) / 5.0), 0.0, 1.0)
-                    * Range.clip((calibrationApproachDegrees - 24.0) / 4.0, 0.0, 1.0);
-            // At 64 inches and +35 degrees the first trim had faded and shots landed 3 inches right.
-            double farPositiveRollWeight = Range.clip(Math.min((rangeInches - 56.0) / 3.0,
-                    (70.0 - rangeInches) / 5.0), 0.0, 1.0)
-                    * Range.clip((calibrationApproachDegrees - 30.0) / 3.0, 0.0, 1.0);
-            double positiveRollTrimWeight = Math.max(nearPositiveRollWeight, farPositiveRollWeight);
-            // The first trim helped near +28 degrees, but at +31 degrees all five still missed right.
-            double steepRollWeight = Range.clip((calibrationApproachDegrees - 28.0) / 3.0, 0.0, 1.0)
-                    * Range.clip((38.0 - calibrationApproachDegrees) / 7.0, 0.0, 1.0);
-            if (useRedScoringCornerCalibration) {
-                desiredBearing += RED_SCORING_CORNER_BEARING_TRIM_DEGREES;
-            } else {
-                desiredBearing -= RED_SCORING_LONG_LEFT_TRIM_DEGREES * longLeftWeight;
-                desiredBearing -= (RED_SCORING_POSITIVE_ROLL_LEFT_TRIM_DEGREES
-                        + RED_SCORING_STEEP_ROLL_EXTRA_LEFT_TRIM_DEGREES * steepRollWeight)
-                        * positiveRollTrimWeight;
-            }
-            // The steep approach missed toward the same side at 54, 57 and 61 inches.
-            double steepAimWeight = Range.clip(Math.min((rangeInches - 50.0) / 4.0,
-                    (66.0 - rangeInches) / 5.0), 0.0, 1.0);
-            desiredBearing += STEEP_APPROACH_BEARING_TRIM_DEGREES
-                    * steepApproachWeight(calibrationApproachDegrees) * steepAimWeight;
-            double cameraBearingTarget = mirroredTarget ? -desiredBearing : desiredBearing;
-            // Yaw minus bearing measures the approach from the tag's face normal.
-            // Positive approach means the robot is on the left and needs less target bearing.
-            double sideAimTrim = Range.clip((bearingDegrees - yawDegrees) * SIDE_AIM_TRIM_PER_DEGREE,
-                    -MAX_SIDE_AIM_TRIM_DEGREES, MAX_SIDE_AIM_TRIM_DEGREES);
-            this.desiredBearingDegrees = cameraBearingTarget + sideAimTrim;
+            double positiveRollTrimWeight = positiveRollAimWeight(rangeInches, calibrationApproachDegrees);
             double baseLeftTolerance = interpolateApproachAngle(
                     calibrationApproachDegrees,
                     NEGATIVE_45_LEFT_TOLERANCE_DEGREES,

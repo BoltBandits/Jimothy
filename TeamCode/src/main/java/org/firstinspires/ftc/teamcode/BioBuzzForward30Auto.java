@@ -1257,15 +1257,13 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                     || !Double.isFinite(detection.ftcPose.roll)
                     || !Double.isFinite(detection.ftcPose.yaw)) continue;
 
-            double approach = mirrored
-                    ? -detection.ftcPose.roll : detection.ftcPose.roll;
-            double ratio = Range.clip(Math.abs(approach) / 45.0, 0.0, 1.0);
-            double desiredMagnitude = 4.0 + ratio * (2.8 - 4.0);
-            double desiredBearing = "PARK".equals(shotName) ? 0.0
-                    : mirrored ? -desiredMagnitude : desiredMagnitude;
-            ShotObservation candidate = new ShotObservation(name,
-                    detection.ftcPose.range, detection.ftcPose.bearing,
-                    desiredBearing, approach, detection.ftcPose.yaw,
+            double range = detection.ftcPose.range;
+            double bearing = detection.ftcPose.bearing;
+            double roll = detection.ftcPose.roll;
+            double yaw = detection.ftcPose.yaw;
+            double desiredBearing = RedTeleOp.desiredBearingForPose(range, bearing, roll, yaw, mirrored);
+            ShotObservation candidate = new ShotObservation(name, range, bearing, desiredBearing,
+                    mirrored ? -roll : roll, mirrored ? -yaw : yaw,
                     detection.frameAcquisitionNanoTime);
             if (!best.valid
                     || Math.abs(candidate.bearingDegrees - candidate.desiredBearingDegrees)
