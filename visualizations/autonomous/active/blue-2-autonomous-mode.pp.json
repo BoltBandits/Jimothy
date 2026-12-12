@@ -1,0 +1,1142 @@
+{
+  "version": "2.0.0",
+  "timestamp": "2026-12-11T01:36:54.287Z",
+  "startPoint": {
+    "x": 55.9219,
+    "y": 7.7305,
+    "locked": false,
+    "headingDeg": 270
+  },
+  "lines": [
+    {
+      "id": "main-nominal-3",
+      "color": "#c4a1ff",
+      "name": "First intake pose",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 8.5419,
+        "y": 17.4305
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 270,
+        "endDeg": 272.7
+      }
+    },
+    {
+      "id": "main-nominal-5",
+      "color": "#92db72",
+      "name": "Drive to first intake finish pose",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 8.6019,
+        "y": 9.8905
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 272.7,
+        "endDeg": 270
+      }
+    },
+    {
+      "kind": "compound",
+      "id": "standard-hive-approach",
+      "name": "Hive approach with clearance offset",
+      "color": "#ffb45d",
+      "segments": [
+        {
+          "id": "hive-approach-01",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 10.991483368,
+            "y": 12.049663415
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 270.0,
+            "endDeg": 253.438885
+          }
+        },
+        {
+          "id": "hive-approach-02",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 13.178832031,
+            "y": 14.500606053
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 253.438885,
+            "endDeg": 236.547891
+          }
+        },
+        {
+          "id": "hive-approach-03",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 15.17657739,
+            "y": 17.221982002
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 236.547891,
+            "endDeg": 219.191336
+          }
+        },
+        {
+          "id": "hive-approach-04",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 16.997350844,
+            "y": 20.19244535
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 219.191336,
+            "endDeg": 201.280132
+          }
+        },
+        {
+          "id": "hive-approach-05",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 18.653783794,
+            "y": 23.390650184
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 201.280132,
+            "endDeg": 182.765459
+          }
+        },
+        {
+          "id": "hive-approach-06",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 20.158507641,
+            "y": 26.795250592
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 182.765459,
+            "endDeg": 163.631821
+          }
+        },
+        {
+          "id": "hive-approach-07",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 21.524153784,
+            "y": 30.384900663
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 163.631821,
+            "endDeg": 143.890557
+          }
+        },
+        {
+          "id": "hive-approach-08",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 22.763353625,
+            "y": 34.138254484
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 143.890557,
+            "endDeg": 123.574253
+          }
+        },
+        {
+          "id": "hive-approach-09",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 23.888738563,
+            "y": 38.033966144
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 123.574253,
+            "endDeg": 102.732169
+          }
+        },
+        {
+          "id": "hive-approach-10",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 24.514593036,
+            "y": 40.430845003
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 102.732169,
+            "endDeg": 90.0
+          }
+        },
+        {
+          "id": "hive-approach-11",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 24.91294,
+            "y": 42.05068973
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90.0
+          }
+        },
+        {
+          "id": "hive-approach-12",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 25.848589335,
+            "y": 46.167079331
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-13",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 26.708317969,
+            "y": 50.361789033
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-14",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 27.504757302,
+            "y": 54.613472926
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-15",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 28.782849418,
+            "y": 58.900785097
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-16",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 33.866273132,
+            "y": 63.202379634
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-17",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 34.6406535,
+            "y": 67.496910625
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-18",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 35.310249634,
+            "y": 71.763032158
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-19",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 35.53692,
+            "y": 75.979398321
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-20",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 35.53692,
+            "y": 80.124663202
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-21",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 35.53692,
+            "y": 84.177480889
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-22",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 35.53692,
+            "y": 88.116505469
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-23",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 35.53692,
+            "y": 91.920391031
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-24",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 35.53692,
+            "y": 95.567791663
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-25",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 35.53692,
+            "y": 99.037361453
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-26",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 37.842466124,
+            "y": 102.307754488
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-27",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 42.106532232,
+            "y": 104.165505568
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "hive-approach-28",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 42.846429437,
+            "y": 105.357624857
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 90,
+            "endDeg": 91.033767
+          }
+        },
+        {
+          "id": "hive-approach-29",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 44.083115601,
+            "y": 108.165626647
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 91.033767,
+            "endDeg": 93.245926
+          }
+        },
+        {
+          "id": "hive-approach-30",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 45.445983469,
+            "y": 110.710413947
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 93.245926,
+            "endDeg": 95.327432
+          }
+        },
+        {
+          "id": "hive-approach-31",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 46.947664442,
+            "y": 112.970640844
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 95.327432,
+            "endDeg": 97.284389
+          }
+        },
+        {
+          "id": "hive-approach-32",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 48.600789922,
+            "y": 114.924961427
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 97.284389,
+            "endDeg": 99.130758
+          }
+        },
+        {
+          "id": "hive-approach-33",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 50.417991308,
+            "y": 116.552029783
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 99.130758,
+            "endDeg": 100.890629
+          }
+        },
+        {
+          "id": "hive-approach-34",
+          "color": "#ffb45d",
+          "name": "Intake and approach second shot",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 52.4119,
+            "y": 117.8305
+          },
+          "controlPoints": [],
+          "heading": {
+            "type": "linear",
+            "startDeg": 100.890629,
+            "endDeg": 102.6
+          }
+        }
+      ]
+    },
+    {
+      "id": "flower-backoff",
+      "color": "#92db72",
+      "name": "Back up 3 inches from second shot",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 53.066329724,
+        "y": 114.902749714
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 102.6
+      }
+    },
+    {
+      "id": "flower-align",
+      "color": "#92db72",
+      "name": "Center on flower and turn",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 52.4119,
+        "y": 114.902749714
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 102.6,
+        "endDeg": 90
+      }
+    },
+    {
+      "id": "flower-pickup",
+      "color": "#92db72",
+      "name": "Intake at flower and aim if tag is available",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 52.4119,
+        "y": 125.8305
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 90
+      }
+    },
+    {
+      "id": "flower-backup",
+      "color": "#92db72",
+      "name": "Back up 3 inches",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 52.4119,
+        "y": 122.8305
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 90
+      }
+    },
+    {
+      "id": "flower-reseat",
+      "color": "#92db72",
+      "name": "Advance 3 inches to reseat intake",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 52.4119,
+        "y": 125.8305
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 90
+      }
+    },
+    {
+      "id": "flower-retreat",
+      "color": "#92db72",
+      "name": "Retreat 5 inches",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 52.4119,
+        "y": 120.8305
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 90
+      }
+    },
+    {
+      "id": "main-nominal-19",
+      "color": "#ff7698",
+      "name": "Parking Bezier",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 24.4219,
+        "y": 114.4305
+      },
+      "controlPoints": [
+        {
+          "x": 36.0,
+          "y": 125.0
+        },
+        {
+          "x": 26.0,
+          "y": 121.0
+        }
+      ],
+      "heading": {
+        "type": "linear",
+        "startDeg": 90,
+        "endDeg": 144.8
+      }
+    }
+  ],
+  "shapes": [],
+  "sequence": [
+    {
+      "kind": "wait",
+      "id": "opening-aim",
+      "name": "Aim at BLUE SCORING and spin up (variable)",
+      "durationMs": 0
+    },
+    {
+      "kind": "wait",
+      "id": "opening-feed",
+      "name": "Opening shot",
+      "durationMs": 3300
+    },
+    {
+      "kind": "path",
+      "lineId": "main-nominal-3"
+    },
+    {
+      "kind": "wait",
+      "id": "arm-settle",
+      "name": "Lower flower arm",
+      "durationMs": 250
+    },
+    {
+      "kind": "path",
+      "lineId": "main-nominal-5"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-01"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-02"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-03"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-04"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-05"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-06"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-07"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-08"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-09"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-10"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-11"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-12"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-13"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-14"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-15"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-16"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-17"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-18"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-19"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-20"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-21"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-22"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-23"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-24"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-25"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-26"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-27"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-28"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-29"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-30"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-31"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-32"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-33"
+    },
+    {
+      "kind": "path",
+      "lineId": "hive-approach-34"
+    },
+    {
+      "kind": "wait",
+      "id": "second-aim",
+      "name": "Align to BLUE AUDIENCE within 2 degrees and spin up (variable)",
+      "durationMs": 0
+    },
+    {
+      "kind": "wait",
+      "id": "second-feed",
+      "name": "Second shot from first feed, subject to forced park",
+      "durationMs": 4000
+    },
+    {
+      "kind": "path",
+      "lineId": "flower-backoff"
+    },
+    {
+      "kind": "path",
+      "lineId": "flower-align"
+    },
+    {
+      "kind": "path",
+      "lineId": "flower-pickup"
+    },
+    {
+      "kind": "path",
+      "lineId": "flower-backup"
+    },
+    {
+      "kind": "path",
+      "lineId": "flower-reseat"
+    },
+    {
+      "kind": "path",
+      "lineId": "flower-retreat"
+    },
+    {
+      "kind": "path",
+      "lineId": "main-nominal-19"
+    },
+    {
+      "kind": "wait",
+      "id": "park-aim",
+      "name": "Align to BLUE AUDIENCE from park (variable)",
+      "durationMs": 0
+    },
+    {
+      "kind": "wait",
+      "id": "park-feed",
+      "name": "Shoot when aligned until 30 s or OpMode stop (variable)",
+      "durationMs": 0
+    }
+  ],
+  "fieldPoints": [],
+  "robot": {
+    "forwardVelocity": 75,
+    "strafeVelocity": 65,
+    "aVelocity": 3.141592653589793,
+    "kFriction": 0.1,
+    "rLength": 16,
+    "rWidth": 16,
+    "drivetrainOffsetX": 0,
+    "drivetrainOffsetY": 0,
+    "safetyMargin": 1,
+    "maxAcceleration": 50,
+    "maxDeceleration": 50
+  },
+  "activePaths": []
+}

@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@Autonomous(name = "Just Park Left Side", group = "3 Just Park")
+@Autonomous(name = "Just Park Right Side", group = "3 Just Park")
 public class JimothyJustParkLeftSide extends LinearOpMode {
     private static final double CENTER_TICKS_PER_INCH = 510.30;
     private static final double LEFT_TICKS_PER_INCH = 509.66;

@@ -1,14 +1,14 @@
 # Autonomous previews in the official Pedro visualizer
 
-The original previews were exported from commit `0bf3c7e`. The Red Autonomous Mode preview in `main-nominal.pp.json` was updated separately to match its pose-based route.
+Use the [current autonomous routes](active/README.md) for the eight OpModes in the Driver Station menu. The historical exports below date back to commit `0bf3c7e`.
 
 Open https://visualizer.pedropathing.com/ and use **File → Open from computer…** to load a `.pp.json` file. Use the BioBuzz field map. Imported projects also appear under **File → Open…** in that browser. Select a path to edit its points or heading; the play control animates the preview. Keep edited copies under a new name because regeneration replaces these exports.
 
-The main Red/Blue routes use the corrected start in `working/main-bezier.pp.json` (one inch +field X). Their two intake Béziers are imported into the existing Java controller. Other autonomous previews place local origin `(0, 0, 0°)` at Tara's current start: **(54.9219, 7.7305, 270.0°)**. This uses the starting orientation as well as the position. At 270°, `fieldX = 54.9219 + localY`, `fieldY = 7.7305 - localX`. No scaling, mirroring, or recentering is applied. Blue subclasses currently inherit the Red geometry and change tag checks only.
+The historical main Red/Blue exports use the corrected start in `working/main-bezier.pp.json` (one inch +field X). Their two intake Béziers are imported into the existing Java controller. Other autonomous previews place local origin `(0, 0, 0°)` at Tara's current start: **(54.9219, 7.7305, 270.0°)**. This uses the starting orientation as well as the position. At 270°, `fieldX = 54.9219 + localY`, `fieldY = 7.7305 - localX`. No scaling, mirroring, or recentering is applied. Blue subclasses currently inherit the Red geometry and change tag checks only.
 
 | Autonomous class | Project | Center target bounds (0–144 in) |
 | --- | --- | --- |
-| Red Autonomous Mode (BioBuzzForward30Auto) | [main-nominal.pp.json](main-nominal.pp.json) | Center targets inside field |
+| Center Right Parking geometry source | [main-nominal.pp.json](main-nominal.pp.json) | Center targets inside field |
 | BioBuzzForward30Auto, BlueAutoMode | [main-early-park.pp.json](main-early-park.pp.json) | Center targets inside field |
 | RedAutoOpSide, BlueAutoOpSide | [op-side-OUTSIDE-FIELD.pp.json](op-side-OUTSIDE-FIELD.pp.json) | OUTSIDE FIELD |
 | RedOppositeSideMainAuto | [red-opposite-side.pp.json](red-opposite-side.pp.json) | Center targets inside field |
@@ -21,7 +21,7 @@ The Op Side and older Auto Park projects have targets beyond the field from this
 
 ## What these previews mean
 
-`main-nominal` shows the current Red Autonomous Mode route. After the opening shot and first intake, it backs up four inches and advances to reseat the intake before moving sideways for clearance. It then drives one continuous B?zier to the second shooting pose while turning toward its shooting heading. The [Red Autonomous Center Route](red-center-route.pp.json) follows a separate B?zier farther toward the center on the Red side. The arm stays down through the second shot. After the shot the robot backs away, centers on the flower at 180 degrees, advances to the flower, then makes one three-inch back-and-forward move while aiming and feeding when ready. It also aims and feeds on the way to park. The preview uses straight segments between nominal targets. Live camera corrections and the **25-second forced park** depend on the run.
+The Center Right Parking importer reads `main-nominal.pp.json`. Its [current previews](active/README.md) include the runtime flower pickup depth and opening feed time, and end at the parking pose. Use the corresponding current previews for the Center and standard autonomous routes.
 
 All other main exports preserve the two imported Bézier curves and their headings; other movements connect **nominal command targets with straight lines**. The Java pose controllers can rotate while translating, leave a waypoint within tolerance, overshoot, or time out. Relative moves and the Op Side final reference frame use measured arrival poses on the robot; these exports assume each preceding target was reached exactly. The main intake approaches each follow one continuous cubic; Op Side and Auto Park stop at their waypoints. Op Side drives directly from its shooting position to the composed final target; the calculated reference frame is not an extra waypoint. Blue Opposite Side is stationary and deliberately has no drive path.
 

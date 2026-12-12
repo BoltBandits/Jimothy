@@ -1,0 +1,373 @@
+{
+  "version": "2.0.0",
+  "timestamp": "2026-12-11T01:36:54.287Z",
+  "startPoint": {
+    "x": 55.9219,
+    "y": 7.7305,
+    "locked": false,
+    "headingDeg": 270
+  },
+  "lines": [
+    {
+      "id": "main-nominal-3",
+      "color": "#c4a1ff",
+      "name": "First intake pose",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 8.5419,
+        "y": 17.4305
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 270,
+        "endDeg": 272.7
+      }
+    },
+    {
+      "id": "main-nominal-5",
+      "color": "#92db72",
+      "name": "Drive to first intake finish pose",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 8.6019,
+        "y": 9.8905
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 272.7,
+        "endDeg": 270
+      }
+    },
+    {
+      "kind": "compound",
+      "id": "red-center-hive-crossing",
+      "name": "Continuous hive approach to second shooting pose",
+      "color": "#ffb45d",
+      "segments": [
+        {
+          "id": "main-nominal-11-under-1",
+          "color": "#ffb45d",
+          "name": "Align before entering the hive",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 62.70516688,
+            "y": 26.1363096
+          },
+          "controlPoints": [
+            {
+              "x": 25.857444,
+              "y": 8.98798
+            },
+            {
+              "x": 52.6702616,
+              "y": 15.359572
+            }
+          ],
+          "heading": {
+            "type": "linear",
+            "startDeg": 270,
+            "endDeg": 90
+          }
+        },
+        {
+          "id": "main-nominal-11-under-1-aligned",
+          "color": "#ffb45d",
+          "name": "Hold hive crossing heading",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 66.674,
+            "y": 35
+          },
+          "controlPoints": [
+            {
+              "x": 65.2138932,
+              "y": 28.830494
+            },
+            {
+              "x": 66.674,
+              "y": 31.8
+            }
+          ],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "main-nominal-11-under-2",
+          "color": "#ffb45d",
+          "name": "Cross between the hive foot bars",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 66.674,
+            "y": 107.28842884
+          },
+          "controlPoints": [
+            {
+              "x": 66.674,
+              "y": 59
+            },
+            {
+              "x": 66.674,
+              "y": 83
+            }
+          ],
+          "heading": {
+            "type": "constant",
+            "degrees": 90
+          }
+        },
+        {
+          "id": "main-nominal-11-under-3",
+          "color": "#ffb45d",
+          "name": "Curve to second shooting pose",
+          "locked": false,
+          "waitBeforeMs": 0,
+          "waitAfterMs": 0,
+          "waitBeforeName": "",
+          "waitAfterName": "",
+          "kind": "atomic",
+          "endPoint": {
+            "x": 52.64536832174737,
+            "y": 117.86162669950181
+          },
+          "controlPoints": [
+            {
+              "x": 66.674,
+              "y": 113.3906002
+            }
+          ],
+          "heading": {
+            "type": "linear",
+            "startDeg": 90,
+            "endDeg": 93
+          }
+        }
+      ]
+    },
+    {
+      "id": "main-nominal-face-flower",
+      "color": "#ffb45d",
+      "name": "Align 5 inches right of the CAD flower centerline",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 52.2816,
+        "y": 115.56371712096704
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "linear",
+        "startDeg": 93,
+        "endDeg": 90
+      }
+    },
+    {
+      "id": "main-nominal-15",
+      "color": "#92db72",
+      "name": "Advance to fixed flower pickup pose (robot heading 180°)",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 52.2816,
+        "y": 125.8305
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 90
+      }
+    },
+    {
+      "id": "red-flower-retreat-before-park",
+      "color": "#92db72",
+      "name": "Back straight away from the flower before parking",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 52.2816,
+        "y": 120.8305
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 90
+      }
+    },
+    {
+      "id": "main-nominal-19",
+      "color": "#ff7698",
+      "name": "Parking Bezier",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": "",
+      "kind": "atomic",
+      "endPoint": {
+        "x": 24.4219,
+        "y": 114.4305
+      },
+      "controlPoints": [
+        {
+          "x": 36.0,
+          "y": 125.0
+        },
+        {
+          "x": 26.0,
+          "y": 121.0
+        }
+      ],
+      "heading": {
+        "type": "linear",
+        "startDeg": 90,
+        "endDeg": 144.8
+      }
+    }
+  ],
+  "shapes": [],
+  "sequence": [
+    {
+      "kind": "wait",
+      "id": "main-nominal-1",
+      "name": "Use INIT BLUE SCORING range and spin up at start (variable)",
+      "durationMs": 0
+    },
+    {
+      "kind": "wait",
+      "id": "main-nominal-2",
+      "name": "Opening shot",
+      "durationMs": 3500
+    },
+    {
+      "kind": "path",
+      "lineId": "main-nominal-3"
+    },
+    {
+      "kind": "wait",
+      "id": "main-nominal-4",
+      "name": "Lower flower arm",
+      "durationMs": 250
+    },
+    {
+      "kind": "path",
+      "lineId": "main-nominal-5"
+    },
+    {
+      "kind": "path",
+      "lineId": "main-nominal-11-under-1"
+    },
+    {
+      "kind": "path",
+      "lineId": "main-nominal-11-under-1-aligned"
+    },
+    {
+      "kind": "path",
+      "lineId": "main-nominal-11-under-2"
+    },
+    {
+      "kind": "path",
+      "lineId": "main-nominal-11-under-3"
+    },
+    {
+      "kind": "wait",
+      "id": "main-nominal-12",
+      "name": "Wait for BLUE AUDIENCE, then align and spin up (variable)",
+      "durationMs": 0
+    },
+    {
+      "kind": "wait",
+      "id": "main-nominal-13",
+      "name": "Second shot",
+      "durationMs": 4000
+    },
+    {
+      "kind": "path",
+      "lineId": "main-nominal-face-flower"
+    },
+    {
+      "kind": "path",
+      "lineId": "main-nominal-15"
+    },
+    {
+      "kind": "wait",
+      "id": "red-center-flower-hold",
+      "name": "Hold at the flower with the intake running",
+      "durationMs": 800
+    },
+    {
+      "kind": "path",
+      "lineId": "red-flower-retreat-before-park"
+    },
+    {
+      "kind": "path",
+      "lineId": "main-nominal-19"
+    },
+    {
+      "kind": "wait",
+      "id": "main-nominal-park-aim",
+      "name": "Try to center BLUE AUDIENCE from park (up to 1.35 s)",
+      "durationMs": 0
+    },
+    {
+      "kind": "wait",
+      "id": "main-nominal-park-shot",
+      "name": "Shoot from park until 30 s or OpMode stop (variable)",
+      "durationMs": 0
+    }
+  ],
+  "fieldPoints": [],
+  "robot": {
+    "forwardVelocity": 75,
+    "strafeVelocity": 65,
+    "aVelocity": 3.141592653589793,
+    "kFriction": 0.1,
+    "rLength": 16,
+    "rWidth": 16,
+    "drivetrainOffsetX": 0,
+    "drivetrainOffsetY": 0,
+    "safetyMargin": 1,
+    "maxAcceleration": 50,
+    "maxDeceleration": 50
+  },
+  "activePaths": []
+}
