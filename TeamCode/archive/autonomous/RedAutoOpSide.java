@@ -175,7 +175,7 @@ public class RedAutoOpSide extends LinearOpMode {
         aprilTags.setDecimation(1.0f);
         webcamPortal = new VisionPortal.Builder()
                 .setCamera(hardwareMap.get(WebcamName.class, "Webcam 1"))
-                .setCameraResolution(new Size(1280, 720))
+                .setCameraResolution(new Size(640, 480))
                 .addProcessor(aprilTags)
                 .build();
         resetPose();

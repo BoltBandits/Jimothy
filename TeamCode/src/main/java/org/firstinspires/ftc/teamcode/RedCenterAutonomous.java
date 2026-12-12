@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-@Autonomous(name = "Red Autonomous Center Route", group = "Jimothy")
+@Autonomous(name = "Red 1 - Center Autonomous", group = "1 Red")
 public class RedCenterAutonomous extends BioBuzzForward30Auto {
     // F2 lower-ring bore X in the field frame: CAD X (-23.3924) + 70.674 inches.
     private static final double FLOWER_FIELD_X_INCHES = 47.2816;
@@ -10,18 +10,29 @@ public class RedCenterAutonomous extends BioBuzzForward30Auto {
     private static final double FLOWER_ALIGNMENT_FIELD_Y_INCHES = 115.56371712096704;
     // Pickup depth from the center-route export, measured at the robot center.
     private static final double FLOWER_PICKUP_FIELD_Y_INCHES = 125.8305;
+    private static final double OPENING_NOMINAL_RANGE_INCHES = 51.7;
     private static final double SECOND_SHOT_APPROACH_RANGE_INCHES = 26.0;
     private static final double PARK_SHOT_APPROACH_RANGE_INCHES = 32.6;
     private static final double MAX_READY_SHOOTER_FRACTION = 1.04;
 
     @Override
-    protected boolean useInitRangeOnlyForOpeningShot() {
-        return true;
+    protected double openingFeedSeconds() {
+        return 3.5;
     }
 
     @Override
-    protected boolean repositionAfterFirstIntake() {
+    protected double openingNominalRangeInches() {
+        return OPENING_NOMINAL_RANGE_INCHES;
+    }
+
+    @Override
+    protected boolean useTrackedLateShots() {
         return false;
+    }
+
+    @Override
+    protected boolean useInitRangeOnlyForOpeningShot() {
+        return true;
     }
 
     @Override
@@ -77,12 +88,6 @@ public class RedCenterAutonomous extends BioBuzzForward30Auto {
     @Override
     protected double flowerPickupHoldSeconds() {
         return 0.8;
-    }
-
-    @Override
-    protected AutoBezierCurve redParkingApproach() {
-        return buildRedParkingBezier(36.0, 125.0, 26.0, 121.0,
-                fieldStartY() - 114.4305, 24.4219 - fieldStartX());
     }
 
     @Override

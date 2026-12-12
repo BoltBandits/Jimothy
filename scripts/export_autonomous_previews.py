@@ -21,6 +21,7 @@ import import_main_auto_curves as intake_curves
 
 ROOT = Path(__file__).resolve().parents[1]
 JAVA = ROOT / "TeamCode/src/main/java/org/firstinspires/ftc/teamcode"
+ARCHIVED_JAVA = ROOT / "TeamCode/archive/autonomous"
 COLORS = ["#ffb45d", "#5fe0cf", "#c4a1ff", "#ff7698", "#92db72"]
 
 
@@ -78,6 +79,8 @@ def calls(text, name):
 class Source:
     def __init__(self, relative, root=JAVA):
         self.path = root / relative
+        if root == JAVA and not self.path.is_file():
+            self.path = ARCHIVED_JAVA / relative
         self.raw = self.path.read_text()
         # Preserve line positions; comments must not look like active calls.
         self.text = re.sub(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*[\s\S]*?\*/',

@@ -269,14 +269,14 @@
     {
       "kind": "wait",
       "id": "main-nominal-1",
-      "name": "Opening AprilTag aim and spin-up (variable)",
+      "name": "Use INIT AprilTag range and spin up at start (variable)",
       "durationMs": 0
     },
     {
       "kind": "wait",
       "id": "main-nominal-2",
       "name": "Opening shot",
-      "durationMs": 4000
+      "durationMs": 3500
     },
     {
       "kind": "path",
@@ -347,7 +347,7 @@
     {
       "kind": "wait",
       "id": "main-nominal-park-shot",
-      "name": "Shoot from park until 35 s or OpMode stop (variable)",
+      "name": "Shoot from park until 30 s or OpMode stop (variable)",
       "durationMs": 0
     }
   ],

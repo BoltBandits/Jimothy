@@ -29,7 +29,7 @@ public class CameraSystem {
 
         visionPortal = new VisionPortal.Builder()
                 .setCamera(webcam)
-                .setCameraResolution(new Size(1280, 720))
+                .setCameraResolution(new Size(640, 480))
                 .setStreamFormat(VisionPortal.StreamFormat.MJPEG)
                 .enableLiveView(false)
                 .addProcessor(aprilTags)

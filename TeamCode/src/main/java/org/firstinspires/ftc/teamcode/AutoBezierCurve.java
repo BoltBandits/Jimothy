@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import java.util.function.DoubleBinaryOperator;
+
 /** Cubic geometry in the autonomous odometry frame (inches, radians). */
 final class AutoBezierCurve implements AutoDrivePath {
     private static final int SAMPLES = 256;
@@ -13,6 +15,7 @@ final class AutoBezierCurve implements AutoDrivePath {
     private final double holdHeading;
     private final double holdStart;
     private final double holdEnd;
+    private final boolean hasLateralOffset;
 
     AutoBezierCurve(double startX, double startY, double cp1X, double cp1Y,
                     double cp2X, double cp2Y, double endX, double endY,
@@ -25,6 +28,16 @@ final class AutoBezierCurve implements AutoDrivePath {
                     double cp2X, double cp2Y, double endX, double endY,
                     double startHeadingDegrees, double endHeadingDegrees,
                     double holdHeadingDegrees, double holdStartParameter, double holdEndParameter) {
+        this(startX, startY, cp1X, cp1Y, cp2X, cp2Y, endX, endY, startHeadingDegrees,
+                endHeadingDegrees, holdHeadingDegrees, holdStartParameter, holdEndParameter, null);
+    }
+
+    private AutoBezierCurve(double startX, double startY, double cp1X, double cp1Y,
+                            double cp2X, double cp2Y, double endX, double endY,
+                            double startHeadingDegrees, double endHeadingDegrees,
+                            double holdHeadingDegrees, double holdStartParameter,
+                            double holdEndParameter, DoubleBinaryOperator lateralOffset) {
+        hasLateralOffset = lateralOffset != null;
         double[] xs = {startX, cp1X, cp2X, endX};
         double[] ys = {startY, cp1Y, cp2Y, endY};
         System.arraycopy(xs, 0, controlX, 0, 4);
@@ -37,6 +50,7 @@ final class AutoBezierCurve implements AutoDrivePath {
             double t = (double) i / SAMPLES;
             sampleX[i] = coordinate(controlX, t);
             sampleY[i] = coordinate(controlY, t);
+            if (hasLateralOffset) sampleY[i] += lateralOffset.applyAsDouble(sampleX[i], sampleY[i]);
             if (i > 0) {
                 distance[i] = distance[i - 1] + Math.hypot(
                         sampleX[i] - sampleX[i - 1], sampleY[i] - sampleY[i - 1]);
@@ -47,9 +61,17 @@ final class AutoBezierCurve implements AutoDrivePath {
         holdEnd = distanceAtParameter(holdEndParameter);
     }
 
+    AutoBezierCurve withLateralOffset(DoubleBinaryOperator lateralOffset) {
+        return new AutoBezierCurve(controlX[0], controlY[0], controlX[1], controlY[1],
+                controlX[2], controlY[2], controlX[3], controlY[3],
+                Math.toDegrees(startHeading), Math.toDegrees(startHeading + headingChange),
+                Math.toDegrees(holdHeading), parameterAtDistance(holdStart),
+                parameterAtDistance(holdEnd), lateralOffset);
+    }
+
     public double length() { return distance[SAMPLES]; }
     public double endX() { return controlX[3]; }
-    public double endY() { return controlY[3]; }
+    public double endY() { return sampleY[SAMPLES]; }
 
     /** Project onto the sampled curve, returning distance along it in inches. */
     public double closestDistance(double x, double y) {
@@ -79,7 +101,11 @@ final class AutoBezierCurve implements AutoDrivePath {
     }
 
     public double yAtDistance(double inches) {
-        return coordinate(controlY, parameterAtDistance(inches));
+        double parameter = parameterAtDistance(inches);
+        if (!hasLateralOffset) return coordinate(controlY, parameter);
+        double sample = parameter * SAMPLES;
+        int index = Math.min((int) sample, SAMPLES - 1);
+        return sampleY[index] + (sample - index) * (sampleY[index + 1] - sampleY[index]);
     }
 
     /** Match the visualizer's linear heading interpolation by arc length. */

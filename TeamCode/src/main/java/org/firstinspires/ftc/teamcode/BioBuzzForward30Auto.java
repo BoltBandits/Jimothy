@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Main autonomous with intake curves imported from the Pedro visualizer. */
-@Autonomous(name = "Red Autonomous Mode", group = "Jimothy")
+@Autonomous(name = "Red 2 - Autonomous Mode", group = "1 Red")
 public class BioBuzzForward30Auto extends LinearOpMode {
     private static final String TAG = "JimothyAuto";
     private static final int LIMELIGHT_PIPELINE = 0;
@@ -89,10 +89,13 @@ public class BioBuzzForward30Auto extends LinearOpMode {
     private static final double FIRST_SHOOTER_SPEED_FRACTION = 0.48;
     private static final double SECOND_SHOOTER_SPEED_FRACTION = 0.47;
     private static final double RED_DEFAULT_SHOOTER_SPEED_SCALE = 0.95;
+    private static final double MAIN_OPENING_NOMINAL_RANGE_INCHES = 26.3;
+    private static final double SECOND_SHOT_NOMINAL_RANGE_INCHES = 26.0;
     private static final double SHOOTER_READY_FRACTION_OF_TARGET = 0.97;
     private static final double OPENING_SHOOTER_READY_FRACTION_OF_TARGET = 0.95;
     private static final double SHOOTER_SPINUP_TIMEOUT_SECONDS = 3.0;
     private static final double SHOOTING_SECONDS = 4.0;
+    private static final double OPENING_FEED_SECONDS = 3.3;
     private static final double SECOND_SHOT_TAG_TIMEOUT_SECONDS = 2.0;
     private static final double SECOND_SHOT_AIM_WINDOW_SECONDS = 0.75;
     private static final long OPENING_INIT_FRAME_MAX_AGE_NANOS = 400_000_000L;
@@ -108,6 +111,13 @@ public class BioBuzzForward30Auto extends LinearOpMode {
     private static final long SECOND_SHOT_TURN_PULSE_NANOS = 70_000_000L;
     private static final double CAMERA_AIM_TOLERANCE_DEGREES = 2.0;
     private static final double SECOND_CAMERA_AIM_TOLERANCE_DEGREES = 3.0;
+    private static final double TRACKED_SECOND_CAMERA_AIM_TOLERANCE_DEGREES = 2.0;
+    private static final double PARK_CAMERA_AIM_TOLERANCE_DEGREES = 0.75;
+    private static final double TRACKED_PARK_SHOOTER_SPEED_SCALE = 0.975;
+    private static final double TRACKED_SHOT_PAUSE_SPEED_FRACTION = 0.95;
+    private static final double TRACKED_SHOT_MAX_SPEED_FRACTION = 1.04;
+    private static final double TRACKED_SHOT_PAUSE_HIGH_SPEED_FRACTION = 1.06;
+    private static final double TRACKED_SHOT_SPEED_FILTER_ALPHA = 0.25;
     // Gain scheduling gets through large errors quickly but reduces authority
     // near the target, where delayed camera frames previously caused overshoot.
     private static final double CAMERA_AIM_FAR_KP = 0.012;
@@ -171,6 +181,11 @@ public class BioBuzzForward30Auto extends LinearOpMode {
     private static final double SECOND_SHOOTING_CAPTURED_HEADING_DEGREES = -180.0;
     private static final double SECOND_SHOOTING_POSE_TIMEOUT_SECONDS = 4.0;
     private static final double RED_SECOND_SHOOTING_DRIVE_TIMEOUT_SECONDS = 7.0;
+    private static final double HIVE_APPROACH_SHIFT_INCHES = 5.0;
+    // CAD bounds of the near-side hive structure, conservatively treated as a solid.
+    private static final double HIVE_NEAR_EDGE_FIELD_X = 46.03692;
+    private static final double HIVE_REAR_FOOT_FIELD_Y = 90.15063;
+    private static final double HIVE_APPROACH_HALF_FOOTPRINT_INCHES = 10.5;
     private static final double SECOND_SHOOTING_HEADING_TIMEOUT_SECONDS = 2.0;
     // Fresh high-speed curve from the intake area; these are look-ahead points,
     // not stops, and do not replay the hand-pushed recorded route.
@@ -215,14 +230,14 @@ public class BioBuzzForward30Auto extends LinearOpMode {
     private static final double FINAL_PARK_X_INCHES = -109.93;
     private static final double FINAL_PARK_Y_INCHES = -47.73;
     private static final double FINAL_PARK_HEADING_DEGREES = 90.0;
-    private static final double RED_PARK_TARGET_X_INCHES = -106.7;
-    private static final double RED_PARK_TARGET_Y_INCHES = -37.50;
+    private static final double RED_PARK_TARGET_FIELD_X_INCHES = 24.4219;
+    private static final double RED_PARK_TARGET_FIELD_Y_INCHES = 114.4305;
     private static final double RED_PARK_TARGET_HEADING_DEGREES = -125.2;
     private static final double RED_PARK_POSITION_TOLERANCE_INCHES = 0.60;
     private static final double RED_PARK_TRANSIT_MAX_TURN = 0.26;
+    private static final double RED_PARK_AIM_WINDOW_SECONDS = 1.35;
     private static final double RED_SCORING_TAG_FIELD_X_INCHES = 57.93236;
     private static final double RED_SCORING_TAG_FIELD_Y_INCHES = 82.06828;
-    private static final double RED_PARK_AIM_WINDOW_SECONDS = 1.35;
     private static final double RED_AUTO_END_SECONDS = 30.0;
     private static final double SHOOTER_P = 40.0;
     private static final double SHOOTER_F = 12.5;
@@ -293,8 +308,12 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 * shooter.getMotorType().getTicksPerRev() / 60.0;
         double defaultShooterScale = usesCapturedSecondShootingPose()
                 ? RED_DEFAULT_SHOOTER_SPEED_SCALE : 1.0;
-        shooterVelocity = FIRST_SHOOTER_SPEED_FRACTION * shooterMaxVelocity * defaultShooterScale;
-        secondShooterVelocity = SECOND_SHOOTER_SPEED_FRACTION * shooterMaxVelocity * defaultShooterScale;
+        shooterVelocity = usesRedTeleOpShooterCalibration()
+                ? shooterVelocityForRange(openingNominalRangeInches())
+                : FIRST_SHOOTER_SPEED_FRACTION * shooterMaxVelocity * defaultShooterScale;
+        secondShooterVelocity = usesRedTeleOpShooterCalibration()
+                ? shooterVelocityForRange(SECOND_SHOT_NOMINAL_RANGE_INCHES)
+                : SECOND_SHOOTER_SPEED_FRACTION * shooterMaxVelocity * defaultShooterScale;
         shooterReadyVelocity = SHOOTER_READY_FRACTION_OF_TARGET * shooterVelocity;
         activeShooterReadyVelocity = shooterReadyVelocity;
         shooterTargetVelocity = shooterVelocity;
@@ -339,11 +358,11 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 .build();
         aprilTags.setDecimation(1.0f);
         WebcamName webcam = hardwareMap.get(WebcamName.class, "Webcam 1");
-        RobotLog.ii(TAG, "CAMERA_SETUP camera=%s serial=%s resolution=1280x720 format=MJPEG decimation=1.0",
+        RobotLog.ii(TAG, "CAMERA_SETUP camera=%s serial=%s resolution=640x480 format=MJPEG decimation=1.0",
                 webcam, webcam.getSerialNumber());
         webcamPortal = new VisionPortal.Builder()
                 .setCamera(webcam)
-                .setCameraResolution(new Size(1280, 720))
+                .setCameraResolution(new Size(640, 480))
                 .setStreamFormat(VisionPortal.StreamFormat.MJPEG)
                 .addProcessor(aprilTags)
                 .build();
@@ -380,7 +399,8 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 if (openingTarget.valid
                         && System.nanoTime() - initOpeningFrameSeen < OPENING_INIT_FRAME_MAX_AGE_NANOS) {
                     telemetry.addData("Opening target RPM", "%.1f",
-                            RedTeleOp.shooterRpmForRange(openingTarget.rangeInches));
+                            shooterVelocityForObservation("OPENING", openingTarget) * 60.0
+                                    / shooter.getMotorType().getTicksPerRev());
                     telemetry.addData("Opening range", "%.1f in", openingTarget.rangeInches);
                     if (!openingRangeOnly) {
                         telemetry.addData("Opening turn at Start", "%+.1f deg",
@@ -420,9 +440,9 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         boolean useInitOpeningTarget = usesCapturedSecondShootingPose() && initOpeningTarget.valid
                 && System.nanoTime() - initOpeningFrameSeen < OPENING_INIT_FRAME_MAX_AGE_NANOS;
         startShooter(useInitOpeningTarget
-                ? shooterVelocityForRange(initOpeningTarget.rangeInches) : shooterVelocity);
+                ? shooterVelocityForObservation("OPENING", initOpeningTarget) : shooterVelocity);
         try {
-            windmill.setPower(0.0);
+            setWindmillFeeding(false);
             RobotLog.ii(TAG, "Opening shot at starting pose; init_range_only=%b", openingRangeOnly);
             telemetry.addLine("Opening shot at starting pose; verifying shooter speed");
             addShootingTelemetry();
@@ -454,7 +474,10 @@ public class BioBuzzForward30Auto extends LinearOpMode {
             }
             if (!waitForShooterSpinup()) return;
             setIndicator(cameraTargetReady ? Indicator.GREEN : Indicator.RED);
-            runShooterAndWindmill();
+            double openingFeedSeconds = openingFeedSeconds();
+            RobotLog.ii(TAG, "OPENING_FEED id=%s seconds=%.2f velocity=%.0f",
+                    runId, openingFeedSeconds, shooterTargetVelocity);
+            runShooterAndWindmill(false, openingFeedSeconds);
             setIndicator(Indicator.OFF);
             shooter.setVelocity(0);
             if (opModeIsActive()) {
@@ -473,12 +496,6 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 // position before spinning the shooter again.
                 runIntakeDuringPath = false;
 
-                if (repositionAfterFirstIntake()) {
-                    if (usesCapturedSecondShootingPose() && !seatFirstIntake()) return;
-                    if (!driveRobotRelative(-5.0, 6.0, 0.0,
-                            "Fast clearance: back 5 and left 6 inches",
-                            true, 2.0)) return;
-                }
                 if (!usesCapturedSecondShootingPose() && !turnInPlaceToHeading(-180.0,
                         "Fast clearance: turn CCW to -180", 3.0)) return;
 
@@ -488,12 +505,13 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 }
 
                 startShooter(secondShotApproachVelocity());
-                RobotLog.ii(TAG, "SECOND_SHOT_PRESPIN id=%s velocity=%.0f", runId, shooterTargetVelocity);
+                RobotLog.ii(TAG, "SECOND_SHOT_PRESPIN id=%s velocity=%.0f actual=%.0f",
+                        runId, shooterTargetVelocity, Math.abs(shooter.getVelocity()));
                 if (!usesCapturedSecondShootingPose()) stopIntake();
                 if (!moveToSecondShootingPosition()) {
                     if (opModeIsActive() && usesCapturedSecondShootingPose() && parkAfterMissedSecondShotPose()) {
                         shooter.setVelocity(0);
-                        windmill.setPower(0.0);
+                        setWindmillFeeding(false);
                         shootingState = "SECOND SHOOTING POSE MISSED - PARKING";
                         if (parkTwoFeetRobotLeft()) {
                             shootingState = "PARKED - SECOND SHOOTING POSE MISSED";
@@ -503,14 +521,21 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 }
                 if (!keepIntakeRunningThroughSecondShot()) stopIntake();
                 cameraTargetReady = targetShotWithCamera("SECOND");
-                if (!waitForShooterSpinup()) {
-                    shootingState = "SHOOTER NOT READY - DRIVING TO PARK";
+                boolean trackedSecondShot = useTrackedLateShots();
+                if (trackedSecondShot ? !cameraTargetReady : !waitForShooterSpinup()) {
+                    shootingState = "SECOND SHOT NOT READY - DRIVING TO PARK";
                     if (!parkTwoFeetRobotLeft()) return;
                     shootingState = "PARKED - SHOOTER NOT READY";
                     return;
                 }
-                setIndicator(cameraTargetReady ? Indicator.GREEN : Indicator.RED);
-                runShooterAndWindmill(true, 4.0);
+                if (trackedSecondShot) {
+                    setIndicator(Indicator.ORANGE);
+                    runTrackedShootingWindow("SECOND", SHOOTING_SECONDS,
+                            TRACKED_SECOND_CAMERA_AIM_TOLERANCE_DEGREES);
+                } else {
+                    setIndicator(cameraTargetReady ? Indicator.GREEN : Indicator.RED);
+                    runShooterAndWindmill(true, SHOOTING_SECONDS);
+                }
                 setIndicator(Indicator.OFF);
 
                 stopIntake();
@@ -546,7 +571,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
             stopDrive();
             stopIntake();
             shooter.setVelocity(0);
-            windmill.setPower(0.0);
+            setWindmillFeeding(false);
             shootingState = "5 SECONDS REMAINING - FORCED PARK";
             RobotLog.ww(TAG, "FORCED_PARK id=%s elapsed=%.1f", runId,
                     autonomousTimer.seconds());
@@ -582,21 +607,6 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 -OPENING_INIT_MAX_HEADING_CORRECTION_DEGREES, OPENING_INIT_MAX_HEADING_CORRECTION_DEGREES);
     }
 
-    private boolean seatFirstIntake() {
-        updatePose();
-        double intakeX = x;
-        double intakeY = y;
-        intakeJogMinForwardPower = 0.40;
-        try {
-            return driveRobotRelative(-4.0, 0.0, 0.0, "Back up 4 inches in first intake lane",
-                    true, 1.0)
-                    && driveToPose(intakeX, intakeY, 0.0, "Drive forward to reseat first intake",
-                            0.50, Math.toRadians(4.0), true, 1.0);
-        } finally {
-            intakeJogMinForwardPower = MIN_FORWARD_POWER;
-        }
-    }
-
     private boolean followFastSecondShootingPath() {
         if (!driveToPose(FAST_SECOND_PATH_WAYPOINT_1_X,
                 FAST_SECOND_PATH_WAYPOINT_1_Y,
@@ -624,23 +634,27 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 SECOND_SHOOTING_HEADING_TIMEOUT_SECONDS);
     }
 
+    protected boolean isBlueAutonomous() {
+        return false;
+    }
+
     protected String secondShotTargetName() {
-        return "RED SCORING";
+        return isBlueAutonomous() ? "BLUE AUDIENCE" : "RED SCORING";
     }
 
     protected boolean isSecondShotTargetSingleTag(int id) {
-        return id >= 30 && id <= 33;
+        return isBlueAutonomous() ? id >= 38 && id <= 41 : id >= 30 && id <= 33;
     }
 
-    /** Position 1 faces Red Audience; positions 2 and 3 face Red Scoring. */
+    /** The opening and later shots face the two corresponding alliance targets. */
     protected String targetNameForShot(String shotName) {
-        return "OPENING".equals(shotName) ? "RED AUDIENCE" : secondShotTargetName();
+        if (!"OPENING".equals(shotName)) return secondShotTargetName();
+        return isBlueAutonomous() ? "BLUE SCORING" : "RED AUDIENCE";
     }
 
     protected boolean isTargetSingleTagForShot(String shotName, int id) {
-        return "OPENING".equals(shotName)
-                ? id >= 34 && id <= 37
-                : isSecondShotTargetSingleTag(id);
+        if (!"OPENING".equals(shotName)) return isSecondShotTargetSingleTag(id);
+        return isBlueAutonomous() ? id >= 42 && id <= 45 : id >= 34 && id <= 37;
     }
 
     protected AutoBezierCurve firstIntakeCurve() {
@@ -691,7 +705,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         return true;
     }
 
-    private boolean driveFirstIntakeForward() {
+    protected boolean driveFirstIntakeForward() {
         if (!usesCapturedSecondShootingPose()) {
             return driveIntakeNudge(12.0, 0.20);
         }
@@ -705,7 +719,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         return RED_FIRST_INTAKE_TIMEOUT_SECONDS;
     }
 
-    private boolean moveToIntakePosition(boolean second) {
+    protected boolean moveToIntakePosition(boolean second) {
         if (!usesCapturedSecondShootingPose()) {
             return second
                     ? followCurve(secondIntakeCurve(), "Second intake approach (edited Bezier)",
@@ -728,12 +742,20 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         return approachSecondShotViaHiveClearance();
     }
 
-    protected boolean repositionAfterFirstIntake() {
-        return true;
-    }
-
     protected boolean useInitRangeOnlyForOpeningShot() {
         return false;
+    }
+
+    protected double openingFeedSeconds() {
+        return OPENING_FEED_SECONDS;
+    }
+
+    protected double openingNominalRangeInches() {
+        return MAIN_OPENING_NOMINAL_RANGE_INCHES;
+    }
+
+    protected boolean useTrackedLateShots() {
+        return true;
     }
 
     protected boolean keepIntakeRunningThroughSecondShot() {
@@ -745,9 +767,8 @@ public class BioBuzzForward30Auto extends LinearOpMode {
     }
 
     protected double parkShotApproachRangeInches() {
-        double tagX = fieldStartY() - RED_SCORING_TAG_FIELD_Y_INCHES;
-        double tagY = RED_SCORING_TAG_FIELD_X_INCHES - fieldStartX();
-        return Math.hypot(tagX - RED_PARK_TARGET_X_INCHES, tagY - RED_PARK_TARGET_Y_INCHES);
+        return Math.hypot(RED_SCORING_TAG_FIELD_X_INCHES - RED_PARK_TARGET_FIELD_X_INCHES,
+                RED_SCORING_TAG_FIELD_Y_INCHES - RED_PARK_TARGET_FIELD_Y_INCHES);
     }
 
     protected double maxReadyShooterFraction() {
@@ -755,7 +776,10 @@ public class BioBuzzForward30Auto extends LinearOpMode {
     }
 
     protected boolean approachSecondShotViaHiveClearance() {
-        return followSecondShotBezier(35.214286, 31.289524, 25.156190, 106.128571);
+        startIntake();
+        double crossingHeading = 90.0 - fieldStartHeadingDegrees();
+        return followSecondShotBezier(35.214286, 31.289524, 25.156190, 106.128571,
+                crossingHeading, 0.30, 0.80);
     }
 
     protected boolean parkAfterMissedSecondShotPose() {
@@ -779,8 +803,25 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 RED_SECOND_CAPTURE_X_INCHES, RED_SECOND_CAPTURE_Y_INCHES,
                 Math.toDegrees(heading), RED_SECOND_CAPTURE_HEADING_DEGREES,
                 holdHeading, holdStart, holdEnd);
+        double midpointX = approach.xAtDistance(approach.length() * 0.5);
+        approach = approach.withLateralOffset((localX, localY) -> {
+            double enter = Range.clip((midpointX - localX + 6.0) / 6.0, 0.0, 1.0);
+            double requested = HIVE_APPROACH_SHIFT_INCHES * smoothStep(enter);
+            double fieldX = fieldStartX() + localY;
+            double fieldY = fieldStartY() - localX;
+            double rearClearance = fieldY - HIVE_REAR_FOOT_FIELD_Y
+                    - HIVE_APPROACH_HALF_FOOTPRINT_INCHES;
+            double available = HIVE_NEAR_EDGE_FIELD_X - HIVE_APPROACH_HALF_FOOTPRINT_INCHES
+                    - fieldX;
+            double release = smoothStep(Range.clip(rearClearance / 4.0, 0.0, 1.0));
+            return Math.min(requested, available + release * Math.max(0.0, requested - available));
+        });
         return followCurve(approach, "Bezier approach to second shooting pose",
                 RED_SECOND_SHOOTING_DRIVE_TIMEOUT_SECONDS, Double.NaN, 2.0, Math.toRadians(4.0));
+    }
+
+    private static double smoothStep(double fraction) {
+        return fraction * fraction * (3.0 - 2.0 * fraction);
     }
 
     protected final boolean followCenterSecondShotBezier() {
@@ -809,7 +850,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 Double.NaN, 2.0, Math.toRadians(4.0), 0.80, entry.length());
     }
 
-    private boolean collectAfterSecondShot() {
+    protected boolean collectAfterSecondShot() {
         boolean capturedRoute = usesCapturedSecondShootingPose();
         double collectionStartX = Double.NaN;
         double centeredFlowerY = Double.NaN;
@@ -837,7 +878,8 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         }
         if (!autonomousMayContinue()) return false;
         startIntake();
-        startShooter(secondShooterVelocity);
+        startShooter(capturedRoute ? parkShooterVelocity(shooterVelocityForRange(parkShotApproachRangeInches()))
+                : secondShotApproachVelocity());
         if (capturedRoute) {
             updatePose();
             double collectionHeading = RED_FLOWER_INTAKE_HEADING_DEGREES;
@@ -847,7 +889,8 @@ public class BioBuzzForward30Auto extends LinearOpMode {
             double flowerY = centeredFlowerY;
             boolean holdFlowerHeading = holdHeadingDuringFlowerPickup();
             double pickupHeadingTolerance = Math.toRadians(holdFlowerHeading ? 2.0 : 4.0);
-            shootingState = holdFlowerHeading ? "COLLECTING AT FLOWER" : "INTAKING AND AIMING AT RED SCORING";
+                shootingState = holdFlowerHeading ? "COLLECTING AT FLOWER"
+                        : "INTAKING AND AIMING AT " + targetNameForShot("FINAL");
             flowerRetreatPending = true;
             movingShotPhase = holdFlowerHeading ? null : "FINAL";
             collectionFrameNanos = Long.MIN_VALUE;
@@ -858,14 +901,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 }
                 double holdSeconds = flowerPickupHoldSeconds();
                 if (holdSeconds > 0.0) {
-                    shootingState = "HOLDING AT FLOWER WITH INTAKE RUNNING";
-                    RobotLog.ii(TAG, "FLOWER_PICKUP_HOLD id=%s seconds=%.2f", runId, holdSeconds);
-                    ElapsedTime holdTimer = new ElapsedTime();
-                    while (holdTimer.seconds() < holdSeconds) {
-                        if (!autonomousMayContinue()) return false;
-                        idle();
-                    }
-                    return autonomousMayContinue();
+                    return holdFlowerPickup(holdSeconds);
                 }
                 updatePose();
                 // Base the retry on the measured arrival so a short move does not cancel the retreat.
@@ -883,7 +919,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
             } finally {
                 intakeJogMinForwardPower = MIN_FORWARD_POWER;
                 movingShotPhase = null;
-                windmill.setPower(0.0);
+                setWindmillFeeding(false);
             }
         }
         shootingState = "SECOND SHOT COMPLETE - INTAKE FORWARD 10, LEFT 1";
@@ -896,7 +932,8 @@ public class BioBuzzForward30Auto extends LinearOpMode {
 
     // Positive local Y is to the robot's right at the 180-degree flower heading.
     protected double flowerCenterY(double secondShotY) {
-        return secondShotY + RED_FLOWER_LATERAL_SHIFT_INCHES;
+        // Preserve the flower pickup line when the shooting endpoint moves toward the hive.
+        return secondShotY + RED_FLOWER_LATERAL_SHIFT_INCHES - HIVE_APPROACH_SHIFT_INCHES;
     }
 
     protected double flowerAlignmentBackoffInches() {
@@ -920,6 +957,17 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         return 0.0;
     }
 
+    protected final boolean holdFlowerPickup(double holdSeconds) {
+        shootingState = "HOLDING AT FLOWER WITH INTAKE RUNNING";
+        RobotLog.ii(TAG, "FLOWER_PICKUP_HOLD id=%s seconds=%.2f", runId, holdSeconds);
+        ElapsedTime holdTimer = new ElapsedTime();
+        while (holdTimer.seconds() < holdSeconds) {
+            if (!autonomousMayContinue()) return false;
+            idle();
+        }
+        return autonomousMayContinue();
+    }
+
     private double aimAndFeedWhileMoving() {
         ShotObservation observation = findShotTarget(movingShotPhase);
         long now = System.nanoTime();
@@ -928,17 +976,17 @@ public class BioBuzzForward30Auto extends LinearOpMode {
             collectionFrameSeenNanos = now;
         }
         if (!observation.valid || now - collectionFrameSeenNanos >= RED_COLLECTION_MAX_FRAME_HOLD_NANOS) {
-            windmill.setPower(0.0);
+            setWindmillFeeding(false);
             return Double.NaN;
         }
 
-        shooterTargetVelocity = shooterVelocityForRange(observation.rangeInches);
+        shooterTargetVelocity = shooterVelocityForObservation(movingShotPhase, observation);
         activeShooterReadyVelocity = SHOOTER_READY_FRACTION_OF_TARGET * shooterTargetVelocity;
         shooter.setVelocity(shooterTargetVelocity);
         double bearingError = observation.bearingDegrees - observation.desiredBearingDegrees;
         boolean aligned = Math.abs(bearingError) <= SECOND_CAMERA_AIM_TOLERANCE_DEGREES;
         boolean atSpeed = Math.abs(shooter.getVelocity()) >= activeShooterReadyVelocity;
-        windmill.setPower(aligned && atSpeed ? shootingWindmillPower() : 0.0);
+        setWindmillFeeding(aligned && atSpeed);
         double turnError = aligned ? 0.0 : bearingError;
         if ("FINAL".equals(movingShotPhase)) {
             double headingOffset = Math.toDegrees(normalizeRadians(
@@ -1006,6 +1054,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         boolean waitForSecondTag = secondShot && usesCapturedSecondShootingPose();
         boolean boundedFinalAim = "FINAL".equals(shotName) && usesCapturedSecondShootingPose();
         boolean parkShot = "PARK".equals(shotName);
+        boolean tracked = useTrackedLateShots();
         ElapsedTime alignmentTimer = new ElapsedTime();
         long lastAlignmentFrame = Long.MIN_VALUE;
         long lastAlignmentFrameSeen = 0L;
@@ -1013,9 +1062,9 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         double fallbackReadyVelocity = activeShooterReadyVelocity;
 
         while (autonomousMayContinue()
-                && (!parkShot || timer.seconds() < RED_PARK_AIM_WINDOW_SECONDS)
+                && (!parkShot || tracked || timer.seconds() < RED_PARK_AIM_WINDOW_SECONDS)
                 && (!boundedFinalAim || timer.seconds() < RED_FINAL_SHOT_AIM_WINDOW_SECONDS)
-                && (!secondShot || (waitForSecondTag && !sawTarget)
+                && (!secondShot || tracked || (waitForSecondTag && !sawTarget)
                         || alignmentTimer.seconds() < SECOND_SHOT_AIM_WINDOW_SECONDS)) {
             ShotObservation observation = findShotTarget(shotName);
             captureCameraFrame(shotName, CAMERA_AIM_CAPTURE_INTERVAL_SECONDS, observation);
@@ -1034,7 +1083,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 }
                 telemetry.addData("Camera targeting", "%s: %s", shotName,
                         waitForSecondTag && !sawTarget
-                                ? "Waiting for RED SCORING" : "Target not visible");
+                                ? "Waiting for " + targetNameForShot(shotName) : "Target not visible");
                 telemetry.addData("Raw AprilTags", rawDetections);
                 telemetry.addData("Webcam", webcamPortal == null
                         ? "NOT CONFIGURED" : webcamPortal.getCameraState());
@@ -1063,7 +1112,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 }
             }
             sawTarget = true;
-            double adjustedVelocity = shooterVelocityForRange(observation.rangeInches);
+            double adjustedVelocity = shooterVelocityForObservation(shotName, observation);
             shooterTargetVelocity = adjustedVelocity;
             double readyFraction = "OPENING".equals(shotName)
                     ? OPENING_SHOOTER_READY_FRACTION_OF_TARGET
@@ -1077,8 +1126,10 @@ public class BioBuzzForward30Auto extends LinearOpMode {
             double alignmentTolerance = "OPENING".equals(shotName)
                     ? 5.0
                     : secondShot
-                            ? SECOND_CAMERA_AIM_TOLERANCE_DEGREES
-                            : CAMERA_AIM_TOLERANCE_DEGREES;
+                            ? (tracked ? TRACKED_SECOND_CAMERA_AIM_TOLERANCE_DEGREES
+                                    : SECOND_CAMERA_AIM_TOLERANCE_DEGREES)
+                            : parkShot && tracked ? PARK_CAMERA_AIM_TOLERANCE_DEGREES
+                                    : CAMERA_AIM_TOLERANCE_DEGREES;
             double turn = 0.0;
             // Preserve the calibrated starting heading for the opening shot.
             // Vision still selects the target and adjusts shooter speed by range.
@@ -1087,19 +1138,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 stopDrive();
             } else {
                 stableFrames = 0;
-                double absoluteError = Math.abs(bearingError);
-                double gain = absoluteError > 15.0 ? CAMERA_AIM_FAR_KP
-                        : absoluteError > 5.0 ? CAMERA_AIM_MID_KP
-                        : CAMERA_AIM_NEAR_KP;
-                double turnScale = secondShot
-                        ? SECOND_CAMERA_AIM_TURN_SCALE : 1.0;
-                double maxTurn = secondShot
-                        ? SECOND_CAMERA_AIM_MAX_TURN : CAMERA_AIM_MAX_TURN;
-                turn = Range.clip(-bearingError * gain * turnScale,
-                        -maxTurn, maxTurn);
-                if (Math.abs(turn) < CAMERA_AIM_MIN_TURN) {
-                    turn = Math.copySign(CAMERA_AIM_MIN_TURN, turn);
-                }
+                turn = cameraAimTurn(bearingError, secondShot || (parkShot && tracked));
                 setMecanum(0.0, 0.0, turn);
                 updatePose();
             }
@@ -1157,6 +1196,17 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         return false;
     }
 
+    private double cameraAimTurn(double bearingError, boolean useFasterTurn) {
+        double absoluteError = Math.abs(bearingError);
+        double gain = absoluteError > 15.0 ? CAMERA_AIM_FAR_KP
+                : absoluteError > 5.0 ? CAMERA_AIM_MID_KP : CAMERA_AIM_NEAR_KP;
+        double scale = useFasterTurn ? SECOND_CAMERA_AIM_TURN_SCALE : 1.0;
+        double maximum = useFasterTurn ? SECOND_CAMERA_AIM_MAX_TURN : CAMERA_AIM_MAX_TURN;
+        double minimum = useFasterTurn && useTrackedLateShots() ? 0.10 : CAMERA_AIM_MIN_TURN;
+        double power = Range.clip(absoluteError * gain * scale, minimum, maximum);
+        return Math.copySign(power, -bearingError);
+    }
+
     private String describeAprilTagDetections() {
         if (aprilTags == null) return "PROCESSOR_UNAVAILABLE";
         List<AprilTagDetection> detections = aprilTags.getDetections();
@@ -1202,7 +1252,10 @@ public class BioBuzzForward30Auto extends LinearOpMode {
             }
             if (!target || detection.ftcPose == null
                     || !Double.isFinite(detection.ftcPose.range)
-                    || detection.ftcPose.range <= 0.0) continue;
+                    || detection.ftcPose.range <= 0.0
+                    || !Double.isFinite(detection.ftcPose.bearing)
+                    || !Double.isFinite(detection.ftcPose.roll)
+                    || !Double.isFinite(detection.ftcPose.yaw)) continue;
 
             double approach = mirrored
                     ? -detection.ftcPose.roll : detection.ftcPose.roll;
@@ -1212,7 +1265,8 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                     : mirrored ? -desiredMagnitude : desiredMagnitude;
             ShotObservation candidate = new ShotObservation(name,
                     detection.ftcPose.range, detection.ftcPose.bearing,
-                    desiredBearing, detection.frameAcquisitionNanoTime);
+                    desiredBearing, approach, detection.ftcPose.yaw,
+                    detection.frameAcquisitionNanoTime);
             if (!best.valid
                     || Math.abs(candidate.bearingDegrees - candidate.desiredBearingDegrees)
                     < Math.abs(best.bearingDegrees - best.desiredBearingDegrees)) {
@@ -1222,9 +1276,24 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         return best;
     }
 
+    private double shooterVelocityForObservation(String shotName, ShotObservation observation) {
+        if (!usesRedTeleOpShooterCalibration()) {
+            return shooterVelocityForRange(observation.rangeInches);
+        }
+        double velocity = RedTeleOp.shooterVelocityForPose(observation.rangeInches, observation.rollDegrees,
+                observation.yawDegrees, true,
+                shooter.getMotorType().getTicksPerRev());
+        return "PARK".equals(shotName) ? parkShooterVelocity(velocity) : velocity;
+    }
+
+    private double parkShooterVelocity(double velocity) {
+        return useTrackedLateShots() ? TRACKED_PARK_SHOOTER_SPEED_SCALE * velocity : velocity;
+    }
+
     protected final double shooterVelocityForRange(double rangeInches) {
         if (usesRedTeleOpShooterCalibration()) {
-            return RedTeleOp.shooterRpmForRange(rangeInches) * shooter.getMotorType().getTicksPerRev() / 60.0;
+            return RedTeleOp.shooterVelocityForPose(rangeInches, 0.0, 0.0, true,
+                    shooter.getMotorType().getTicksPerRev());
         }
         double rpm;
         if (rangeInches <= MID_DISTANCE_INCHES) {
@@ -1252,6 +1321,16 @@ public class BioBuzzForward30Auto extends LinearOpMode {
                 ? RedTeleOp.defaultShootingWindmillPower() : WINDMILL_FEED_POWER;
     }
 
+    private void setWindmillFeeding(boolean feeding) {
+        if (!opModeIsActive()) {
+            windmill.setPower(0.0);
+        } else {
+            double feedPower = shootingWindmillPower();
+            windmill.setPower(feeding ? feedPower
+                    : Math.copySign(RedTeleOp.defaultIdleWindmillPower(), -feedPower));
+        }
+    }
+
     private enum Indicator { OFF, RED, ORANGE, GREEN }
 
     private void setIndicator(Indicator state) {
@@ -1268,15 +1347,20 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         final double rangeInches;
         final double bearingDegrees;
         final double desiredBearingDegrees;
+        final double rollDegrees;
+        final double yawDegrees;
         final long frameNanos;
 
         ShotObservation(String name, double rangeInches, double bearingDegrees,
-                        double desiredBearingDegrees, long frameNanos) {
+                        double desiredBearingDegrees, double rollDegrees, double yawDegrees,
+                        long frameNanos) {
             valid = true;
             this.name = name;
             this.rangeInches = rangeInches;
             this.bearingDegrees = bearingDegrees;
             this.desiredBearingDegrees = desiredBearingDegrees;
+            this.rollDegrees = rollDegrees;
+            this.yawDegrees = yawDegrees;
             this.frameNanos = frameNanos;
         }
 
@@ -1286,6 +1370,8 @@ public class BioBuzzForward30Auto extends LinearOpMode {
             rangeInches = Double.NaN;
             bearingDegrees = Double.NaN;
             desiredBearingDegrees = Double.NaN;
+            rollDegrees = Double.NaN;
+            yawDegrees = Double.NaN;
             frameNanos = 0L;
         }
 
@@ -1334,15 +1420,20 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         if (usesCapturedSecondShootingPose()) {
             forcedParkInProgress = true;
             if (flowerRetreatPending && !backAwayFromFlowerBeforePark()) return false;
-            double approachRange = parkShotApproachRangeInches();
-            startShooter(shooterVelocityForRange(approachRange));
-            RobotLog.ii(TAG, "PARK_SHOT_PRESPIN id=%s range=%.1f velocity=%.0f",
-                    runId, approachRange, shooterTargetVelocity);
+            boolean shootAtPark = shootsFromPark();
+            if (shootAtPark) {
+                double approachRange = parkShotApproachRangeInches();
+                startShooter(parkShooterVelocity(shooterVelocityForRange(approachRange)));
+                RobotLog.ii(TAG, "PARK_SHOT_PRESPIN id=%s range=%.1f velocity=%.0f",
+                        runId, approachRange, shooterTargetVelocity);
+            } else {
+                keepShooterOffBeforeSecondIntake();
+            }
             shootingState = "CURVING INTO PARK FROM THE CORNER";
             updatePose();
             if (!followCurve(redParkingApproach(), "Bezier park entry from the corner", 4.5,
                     Double.NaN, RED_PARK_POSITION_TOLERANCE_INCHES, Math.toRadians(4.0))) return false;
-            shootFromPark();
+            if (shootAtPark) shootFromPark();
             return true;
         }
         AutoBezierCurve parkCurve = finalParkCurve();
@@ -1388,23 +1479,16 @@ public class BioBuzzForward30Auto extends LinearOpMode {
     }
 
     protected AutoBezierCurve redParkingApproach() {
-        return buildRedParkingBezier(28.68, 126.214286, 18.375238, 123.120952);
-    }
-
-    protected final AutoBezierCurve buildRedParkingBezier(double firstFieldX, double firstFieldY,
-                                                          double secondFieldX, double secondFieldY) {
-        return buildRedParkingBezier(firstFieldX, firstFieldY, secondFieldX, secondFieldY,
-                RED_PARK_TARGET_X_INCHES, RED_PARK_TARGET_Y_INCHES);
-    }
-
-    protected final AutoBezierCurve buildRedParkingBezier(double firstFieldX, double firstFieldY,
-                                                          double secondFieldX, double secondFieldY,
-                                                          double parkX, double parkY) {
         return new AutoBezierCurve(x, y,
-                fieldStartY() - firstFieldY, firstFieldX - fieldStartX(),
-                fieldStartY() - secondFieldY, secondFieldX - fieldStartX(),
-                parkX, parkY,
+                fieldStartY() - 125.0, 36.0 - fieldStartX(),
+                fieldStartY() - 121.0, 26.0 - fieldStartX(),
+                fieldStartY() - RED_PARK_TARGET_FIELD_Y_INCHES,
+                RED_PARK_TARGET_FIELD_X_INCHES - fieldStartX(),
                 Math.toDegrees(heading), RED_PARK_TARGET_HEADING_DEGREES);
+    }
+
+    protected boolean shootsFromPark() {
+        return true;
     }
 
     private void shootFromPark() {
@@ -1412,7 +1496,12 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         if (!autonomousMayContinue()) return;
         startIntake();
         boolean aligned = targetShotWithCamera("PARK");
-        if (!Double.isFinite(maxReadyShooterFraction()) || waitForShooterSpinup()) {
+        if (useTrackedLateShots()) {
+            if (aligned) {
+                runTrackedShootingWindow("PARK", RED_AUTO_END_SECONDS - autonomousTimer.seconds(),
+                        PARK_CAMERA_AIM_TOLERANCE_DEGREES);
+            }
+        } else if (!Double.isFinite(maxReadyShooterFraction()) || waitForShooterSpinup()) {
             setIndicator(aligned ? Indicator.GREEN : Indicator.RED);
             runShooterAndWindmill(false,
                     Math.max(0.0, RED_AUTO_END_SECONDS - autonomousTimer.seconds()));
@@ -1420,6 +1509,72 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         setIndicator(Indicator.OFF);
         stopIntake();
         shooter.setVelocity(0);
+    }
+
+    private void runTrackedShootingWindow(String shotName, double shootingSeconds,
+                                          double bearingTolerance) {
+        ElapsedTime timer = new ElapsedTime();
+        boolean windowStarted = !"SECOND".equals(shotName);
+        long lastFrame = Long.MIN_VALUE;
+        long lastFrameSeen = 0L;
+        int stableFrames = 0;
+        boolean feeding = false;
+        shootingState = shotName + " SHOT - TRACKING AND FEEDING";
+        RobotLog.ii(TAG, "TRACKED_SHOT_START id=%s shot=%s actual=%.0f target=%.0f window_started=%b",
+                runId, shotName, Math.abs(shooter.getVelocity()), shooterTargetVelocity, windowStarted);
+        while (autonomousMayContinue() && (!windowStarted || timer.seconds() < shootingSeconds)) {
+            ShotObservation observation = findShotTarget(shotName);
+            long now = System.nanoTime();
+            if (observation.valid && observation.frameNanos != lastFrame) {
+                lastFrame = observation.frameNanos;
+                lastFrameSeen = now;
+                double error = observation.bearingDegrees - observation.desiredBearingDegrees;
+                if (Math.abs(error) <= bearingTolerance) {
+                    stableFrames = Math.min(stableFrames + 1, CAMERA_AIM_STABLE_FRAMES);
+                    stopDrive();
+                    double velocity = shooterVelocityForObservation(shotName, observation);
+                    shooterTargetVelocity += TRACKED_SHOT_SPEED_FILTER_ALPHA
+                            * (velocity - shooterTargetVelocity);
+                } else {
+                    stableFrames = 0;
+                    setMecanum(0.0, 0.0, cameraAimTurn(error, true));
+                }
+            }
+            if (!observation.valid || now - lastFrameSeen >= RED_COLLECTION_MAX_FRAME_HOLD_NANOS) {
+                stableFrames = 0;
+            }
+            if (!observation.valid || now - lastFrameSeen >= SECOND_SHOT_TURN_PULSE_NANOS) {
+                stopDrive();
+            }
+            shooter.setVelocity(shooterTargetVelocity);
+            activeShooterReadyVelocity = shooterTargetVelocity * (feeding
+                    ? TRACKED_SHOT_PAUSE_SPEED_FRACTION : SHOOTER_READY_FRACTION_OF_TARGET);
+            double actualVelocity = Math.abs(shooter.getVelocity());
+            double upperReadyVelocity = shooterTargetVelocity * (feeding
+                    ? TRACKED_SHOT_PAUSE_HIGH_SPEED_FRACTION : TRACKED_SHOT_MAX_SPEED_FRACTION);
+            boolean ready = stableFrames >= CAMERA_AIM_STABLE_FRAMES
+                    && actualVelocity >= activeShooterReadyVelocity
+                    && actualVelocity <= upperReadyVelocity;
+            if (ready && !windowStarted) {
+                timer.reset();
+                windowStarted = true;
+                RobotLog.ii(TAG, "TRACKED_SHOT_WINDOW_START id=%s shot=%s seconds=%.2f",
+                        runId, shotName, shootingSeconds);
+            }
+            if (ready != feeding) {
+                RobotLog.ii(TAG, "TRACKED_FEED id=%s shot=%s feeding=%b actual=%.0f target=%.0f stable=%d",
+                        runId, shotName, ready, actualVelocity, shooterTargetVelocity, stableFrames);
+            }
+            feeding = ready;
+            setWindmillFeeding(feeding);
+            setIndicator(feeding ? Indicator.GREEN : Indicator.ORANGE);
+            telemetry.addData("Windmill", feeding ? "FEEDING" : "WAITING FOR AIM OR SPEED");
+            addShootingTelemetry();
+            telemetry.update();
+            idle();
+        }
+        stopDrive();
+        setWindmillFeeding(false);
     }
 
     private void startShooter(double targetVelocity) {
@@ -1467,7 +1622,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
 
     private void keepShooterOffBeforeSecondIntake() {
         shooter.setVelocity(0);
-        windmill.setPower(0.0);
+        setWindmillFeeding(false);
     }
 
     private boolean shooterAtReadySpeed(double velocity) {
@@ -1504,14 +1659,6 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         return false;
     }
 
-    private void runShooterAndWindmill() {
-        runShooterAndWindmill(false);
-    }
-
-    private void runShooterAndWindmill(boolean forceWindmillFeed) {
-        runShooterAndWindmill(forceWindmillFeed, SHOOTING_SECONDS);
-    }
-
     private void runShooterAndWindmill(boolean forceWindmillFeed,
                                        double shootingSeconds) {
         shootingState = "SHOOTER + WINDMILL RUNNING";
@@ -1527,7 +1674,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
             boolean readyToFeed = shooterAtReadySpeed(actualVelocity);
             // -1.0 is the CR servo's maximum available software speed.
             boolean feeding = forceWindmillFeed || readyToFeed;
-            windmill.setPower(feeding ? shootingWindmillPower() : 0.0);
+            setWindmillFeeding(feeding);
             telemetry.addData("Step", "Continuous shooting");
             telemetry.addData("Shooting time", "%.1f / %.1f sec",
                     shootingTimer.seconds(), shootingSeconds);
@@ -1538,9 +1685,9 @@ public class BioBuzzForward30Auto extends LinearOpMode {
             idle();
         }
 
-        windmill.setPower(0.0);
+        setWindmillFeeding(false);
         shootingState = "SHOOTER RUNNING - DRIVING TO COLLECTION";
-        RobotLog.ii(TAG, "Windmill stopped; shooter remains at full speed");
+        RobotLog.ii(TAG, "Windmill returned to idle; shooter remains at full speed");
     }
 
     private boolean runSecondShootingCycleWithIntake() {
@@ -1564,7 +1711,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
             // contact point can be calibrated against the lower pollen.
             holdStraightIntakePress(pressCenterTarget, pressHeadingTarget,
                     SECOND_POSITION_CONTACT_FORWARD_POWER);
-            shooter.setVelocity(shooterVelocity);
+            shooter.setVelocity(shooterTargetVelocity);
             telemetry.addData("Step", "Straight forward intake press");
             telemetry.addData("Intake lead", "%.2f / %.2f sec",
                     intakeLeadTimer.seconds(), SECOND_POSITION_INTAKE_LEAD_SECONDS);
@@ -1581,7 +1728,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
 
         stopDrive();
         shootingState = "SECOND SHOOTING - INTAKE RUNNING";
-        windmill.setPower(shootingWindmillPower());
+        setWindmillFeeding(true);
         ElapsedTime timer = new ElapsedTime();
 
         while (autonomousMayContinue() && timer.seconds() < SECOND_SHOOTING_SECONDS) {
@@ -1590,7 +1737,6 @@ public class BioBuzzForward30Auto extends LinearOpMode {
             // press while intake, shooter, and windmill feed together.
             holdStraightIntakePress(pressCenterTarget, pressHeadingTarget,
                     SECOND_POSITION_HOLD_FORWARD_POWER);
-            shooterTargetVelocity = shooterVelocity;
             shooter.setVelocity(shooterTargetVelocity);
             telemetry.addData("Step", "Second shooting + forward intake press");
             telemetry.addData("Shooting time", "%.1f / %.1f sec",
@@ -1600,7 +1746,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
             idle();
         }
 
-        windmill.setPower(0);
+        setWindmillFeeding(false);
         stopIntake();
         stopDrive();
         shootingState = "SECOND SHOOTING COMPLETE";
@@ -1884,7 +2030,7 @@ public class BioBuzzForward30Auto extends LinearOpMode {
         intakeMotor.setPower(0);
     }
 
-    private void startIntake() {
+    protected final void startIntake() {
         intakeMotor.setPower(1.0);
     }
 
@@ -2285,9 +2431,9 @@ public class BioBuzzForward30Auto extends LinearOpMode {
     }
 
     /** Follow imported geometry using our measured three-wheel odometry and drive mixer. */
-    private boolean followCurve(AutoDrivePath curve, String step, double timeoutSeconds,
-                                double armRaiseProgressFraction,
-                                double positionTolerance, double headingTolerance) {
+    protected final boolean followCurve(AutoDrivePath curve, String step, double timeoutSeconds,
+                                       double armRaiseProgressFraction,
+                                       double positionTolerance, double headingTolerance) {
         return followCurve(curve, step, timeoutSeconds, armRaiseProgressFraction,
                 positionTolerance, headingTolerance, 0.95);
     }

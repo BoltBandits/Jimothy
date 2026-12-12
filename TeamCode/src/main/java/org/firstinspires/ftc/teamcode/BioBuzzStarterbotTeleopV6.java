@@ -167,6 +167,11 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
         gobildaLightServos = hardwareMap.tryGet(ServoController.class, GOBILDA_LIGHT_HUB);
         flowerArm = hardwareMap.tryGet(Servo.class, "flower_arm");
         secondFlowerArm = hardwareMap.tryGet(Servo.class, "flower_arm_2");
+        // The dual-arm configuration exposes the Expansion Hub servo controller
+        // through its port 1 flower arm, even if the hub name is not a controller alias.
+        if (gobildaLightServos == null && flowerArm != null && flowerArm.getPortNumber() == 1) {
+            gobildaLightServos = flowerArm.getController();
+        }
         if (secondFlowerArm != null) {
             secondFlowerArm.setDirection(Servo.Direction.FORWARD);
         }
@@ -178,6 +183,9 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
         }
         if (gobildaLightServos == null) {
             telemetry.addLine("Note: no '" + GOBILDA_LIGHT_HUB + "' servo controller; goBILDA light disabled.");
+        } else {
+            RobotLog.ii(TAG, "goBILDA indicator port %d: %s",
+                    GOBILDA_LIGHT_PORT, gobildaLightServos.getConnectionInfo());
         }
 
         leftFrontDrive.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -224,12 +232,27 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
 
     @Override
     public void init_loop() {
-        updateArm();
+        double step = initArmCalibrationStep();
+        updateArm(step);
         telemetry.addData("Status", "Initialized - waiting for Start");
-        telemetry.addData("Flower arm commanded position", flowerArm == null
-                ? "unavailable" : "%.2f", armPosition);
-        telemetry.addLine("Use gp2 D-pad left/right to calibrate; manual movement has no feedback.");
+        if (flowerArm == null || Double.isNaN(armPosition)) {
+            telemetry.addData("Flower arm commanded position", "unavailable");
+        } else {
+            telemetry.addData("Flower arm commanded position", "%.2f", armPosition);
+        }
+        telemetry.addData("Gamepad 2 D-pad", "Left/right steps arm by %.2f", step);
+        telemetry.addData("goBILDA indicator", gobildaLightServos == null
+                ? "Servo controller unavailable"
+                : gobildaLightServos.getConnectionInfo() + ", servo port " + GOBILDA_LIGHT_PORT);
         telemetry.update();
+    }
+
+    protected double initArmCalibrationStep() {
+        return ARM_CALIBRATION_STEP;
+    }
+
+    protected double armPresetPosition(boolean raised) {
+        return raised ? ARM_START_POSITION : ARM_DOWN_POSITION;
     }
 
     @Override
@@ -237,7 +260,7 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
         mecanumDrive(applyDriveDeadzone(-gamepad1.left_stick_y),
                 applyDriveDeadzone(gamepad1.left_stick_x),
                 assistedRotation(applyDriveDeadzone(gamepad1.right_stick_x)));
-        updateArm();
+        updateArm(ARM_CALIBRATION_STEP);
 
         if (gamepad2.right_trigger > 0) {
             intakePower = gamepad2.right_trigger;
@@ -408,7 +431,7 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
         return id <= 33 ? "RED SCORING" : "RED AUDIENCE";
     }
 
-    private void updateArm() {
+    private void updateArm(double calibrationStep) {
         if (flowerArm == null) return;
 
         boolean dpadLeftPressed = gamepad2.dpad_left && !lastArmDpadLeft;
@@ -419,9 +442,12 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
         if (dpadLeftPressed != dpadRightPressed) {
             if (Double.isNaN(armPosition)) {
                 armPosition = flowerArm.getPosition();
+                if (Double.isNaN(armPosition)) {
+                    armPosition = ARM_START_POSITION;
+                }
             }
             armPosition = Range.clip(armPosition
-                    + (dpadRightPressed ? ARM_CALIBRATION_STEP : -ARM_CALIBRATION_STEP),
+                    + (dpadRightPressed ? calibrationStep : -calibrationStep),
                     0.0, 1.0);
             setFlowerArmPosition();
             return;
@@ -429,10 +455,10 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
 
         // Ignore contradictory input so pressing both buttons cannot make the arm jump.
         if (gamepad2.x && !gamepad2.y) {
-            armPosition = ARM_DOWN_POSITION;
+            armPosition = armPresetPosition(false);
             setFlowerArmPosition();
         } else if (gamepad2.y && !gamepad2.x) {
-            armPosition = ARM_START_POSITION;
+            armPosition = armPresetPosition(true);
             setFlowerArmPosition();
         }
     }
@@ -573,7 +599,7 @@ public class BioBuzzStarterbotTeleopV6 extends OpMode {
 
     /** Resolution hook for modes that favor frame rate over long-range detail. */
     protected Size webcamResolution() {
-        return new Size(1280, 720);
+        return new Size(640, 480);
     }
 
     /** Specialized TeleOps may prevent feeding until their targeting checks pass. */

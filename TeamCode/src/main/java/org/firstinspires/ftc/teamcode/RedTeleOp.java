@@ -1,16 +1,23 @@
 package org.firstinspires.ftc.teamcode;
 
+import android.os.Environment;
+
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 import com.qualcomm.robotcore.util.RobotLog;
 
+import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Red-side upgraded TeleOp with a continuously spinning, distance-adjusted shooter.
@@ -34,6 +41,10 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
 
     static double defaultShootingWindmillPower() {
         return WINDMILL_FEED_POWERS[DEFAULT_WINDMILL_POWER_INDEX];
+    }
+
+    static double defaultIdleWindmillPower() {
+        return IDLE_REVERSE_POWER;
     }
 
     private static final String TAG = "RedTeleOpCalibration";
@@ -77,14 +88,29 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     private static final int MIN_CLUSTER_VISIBILITY_PERCENT = 25;
     private static final double READY_SPEED_FRACTION = 0.95;
     private static final double TARGET_MEMORY_SECONDS = 3.0;
-    private static final double GREEN_CONFIRM_SECONDS = 0.05;
-    private static final double RED_CONFIRM_SECONDS = 0.10;
     private static final double AUTO_AIM_TOLERANCE_DEGREES = 1.5;
-    private static final double AUTO_AIM_FAR_KP = 0.012;
-    private static final double AUTO_AIM_MID_KP = 0.009;
+    private static final double AUTO_AIM_FAR_KP = 0.021;
+    private static final double AUTO_AIM_MID_KP = 0.015;
     private static final double AUTO_AIM_NEAR_KP = 0.006;
     private static final double AUTO_AIM_MIN_POWER = 0.025;
-    private static final double AUTO_AIM_MAX_POWER = 0.18;
+    private static final double RED_SCORING_MIN_TURN_POWER = 0.14;
+    private static final double RED_SCORING_SETTLE_TURN_POWER = 0.10;
+    private static final double RED_SCORING_LARGE_ERROR_TURN_POWER = 0.24;
+    private static final double RED_SCORING_CORNER_MIN_TURN_POWER = 0.14;
+    private static final double RED_SCORING_CORNER_BEARING_TRIM_DEGREES = -8.0;
+    private static final double RED_SCORING_CORNER_AIM_TOLERANCE_DEGREES = 0.75;
+    private static final double RED_SCORING_CORNER_SPEED_SCALE = 1.035;
+    private static final double RED_SCORING_OPPOSITE_CORNER_SPEED_SCALE = 0.98;
+    private static final double RED_SCORING_FRONT_SPEED_SCALE = 0.90;
+    private static final double RED_SCORING_CLOSE_SPEED_SCALE = 0.915;
+    private static final double RED_SCORING_CLOSE_TRIAL_INCHES = 43.5;
+    private static final double RED_SCORING_FRONT_TRIAL_INCHES = 47.7;
+    private static final double RED_SCORING_LONG_LEFT_TRIM_DEGREES = 4.0;
+    private static final double RED_SCORING_POSITIVE_ROLL_LEFT_TRIM_DEGREES = 3.0;
+    private static final double RED_SCORING_STEEP_ROLL_EXTRA_LEFT_TRIM_DEGREES = 3.0;
+    private static final double RED_SCORING_LONG_AIM_TOLERANCE_DEGREES = 0.75;
+    private static final double RED_SCORING_CORNER_FEED_RESUME_FRACTION = 0.97;
+    private static final double AUTO_AIM_MAX_POWER = 0.32;
     private static final double AUTO_AIM_FILTER_ALPHA = 0.85;
     private static final double LEFT_TICKS_PER_INCH = 503.47;
     private static final double RIGHT_TICKS_PER_INCH = 504.53;
@@ -96,9 +122,17 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     private static final double MAP_MAX_CORRECTION_ERROR_INCHES = 12.0;
     private static final double VIBRATION_LOG_PERIOD_SECONDS = 0.05;
     private static final double FEED_LOG_PERIOD_SECONDS = 0.01;
+    private static final double SHOT_FRAME_INTERVAL_SECONDS = 0.25;
+    private static final int MAX_SHOT_FRAMES_PER_BURST = 16;
+    private static final int MAX_SHOT_FRAMES_PER_RUN = 160;
     private int feedBurstId;
     private boolean feedWasRunning;
     private double feedStartedAt;
+    private long shotCaptureRunId;
+    private int shotFramesThisRun;
+    private int shotFramesThisBurst;
+    private double nextShotFrameAt;
+    private final StringBuilder shotFrameLog = new StringBuilder();
     private double burstStartRpm = Double.NaN;
     private double burstLowRpm;
 
@@ -107,9 +141,6 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     private long lastValidTargetNanos;
     private boolean lastReadyToShoot;
     private boolean uprightTagVisible;
-    private boolean pendingReadyToShoot;
-    private boolean displayedReadyToShoot;
-    private long pendingReadySinceNanos;
     private boolean lastFeedRequested;
     private DcMotor leftPod;
     private DcMotor rightPod;
@@ -157,9 +188,25 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     }
 
     @Override
+    protected double initArmCalibrationStep() {
+        return "Red".equals(teleOpAllianceName()) ? 0.01 : super.initArmCalibrationStep();
+    }
+
+    @Override
+    protected double armPresetPosition(boolean raised) {
+        if ("Red".equals(teleOpAllianceName())) {
+            return raised ? 1.0 : 0.57;
+        }
+        return super.armPresetPosition(raised);
+    }
+
+    @Override
     public void start() {
         feedBurstId = 0;
         feedWasRunning = false;
+        shotCaptureRunId = System.currentTimeMillis();
+        shotFramesThisRun = 0;
+        shotFrameLog.setLength(0);
         windmillPowerIndex = DEFAULT_WINDMILL_POWER_INDEX;
         lastWindmillUp = gamepad2.dpad_up;
         lastWindmillDown = gamepad2.dpad_down;
@@ -168,17 +215,26 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
 
     @Override
     public void loop() {
+        boolean feedRequested = gamepad2.right_bumper;
+        boolean feedRequestedBeforeLoop = lastFeedRequested;
         updateWindmillFeedPower();
         updateOdometry();
         super.loop();
         updateTargetMap();
         double windmillPower = commandedWindmillPower();
         double sampleTime = getRuntime();
-        boolean feedRunning = gamepad2.right_bumper && windmillPower != 0.0;
+        boolean feedRunning = feedRequested && windmillPower != 0.0;
         boolean feedChanged = feedRunning != feedWasRunning;
-        if (feedRunning && feedChanged) {
+        if (feedRequested && !feedRequestedBeforeLoop) {
             feedBurstId++;
             feedStartedAt = sampleTime;
+            shotFramesThisBurst = 0;
+            nextShotFrameAt = sampleTime;
+        }
+        if (feedRequested) {
+            captureShotFrame(sampleTime, feedRunning);
+        } else if (feedRequestedBeforeLoop) {
+            saveShotFrameLog();
         }
         double logPeriod = gamepad2.right_bumper || gamepad2.left_bumper
                 ? FEED_LOG_PERIOD_SECONDS : VIBRATION_LOG_PERIOD_SECONDS;
@@ -206,6 +262,53 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
                     feedRunning || feedChanged ? sampleTime - feedStartedAt : 0.0);
         }
         feedWasRunning = feedRunning;
+    }
+
+    private void captureShotFrame(double sampleTime, boolean feedRunning) {
+        if (sampleTime < nextShotFrameAt || shotFramesThisBurst >= MAX_SHOT_FRAMES_PER_BURST
+                || shotFramesThisRun >= MAX_SHOT_FRAMES_PER_RUN || webcamPortal == null
+                || webcamPortal.getCameraState() != VisionPortal.CameraState.STREAMING) return;
+
+        nextShotFrameAt = sampleTime + SHOT_FRAME_INTERVAL_SECONDS;
+        shotFramesThisRun++;
+        String filename = "JimothyTeleOp-" + shotCaptureRunId + "-" + feedBurstId + "-" + (++shotFramesThisBurst);
+        webcamPortal.saveNextFrameRaw(filename);
+
+        AprilTagDetection detection = target.detection;
+        double actualVelocity = launcher == null ? 0.0 : Math.abs(launcher.getVelocity());
+        String entry = String.format(Locale.US,
+                "SHOT_FRAME_REQUEST file=%s alliance=%s burst=%d elapsed=%.3f tag=%s tag_frame_ns=%d "
+                        + "range=%.2f bearing=%.2f desired=%.2f yaw=%.2f pitch=%.2f roll=%.2f "
+                        + "tag_x=%.2f tag_y=%.2f tag_z=%.2f velocity=%.0f target_velocity=%.0f ready=%b aim=%b feeding=%b",
+                filename, teleOpAllianceName(), feedBurstId, sampleTime - feedStartedAt, target.name,
+                detection == null ? 0L : detection.frameAcquisitionNanoTime,
+                target.rangeInches, target.bearingDegrees, target.desiredBearingDegrees, target.yawDegrees,
+                detection == null ? Double.NaN : detection.ftcPose.pitch, target.rollDegrees,
+                detection == null ? Double.NaN : detection.ftcPose.x,
+                detection == null ? Double.NaN : detection.ftcPose.y,
+                detection == null ? Double.NaN : detection.ftcPose.z,
+                actualVelocity, launcherTargetVelocity, lastReadyToShoot, gamepad2.a, feedRunning);
+        shotFrameLog.append(entry).append('\n');
+        RobotLog.ii(TAG, "%s", entry);
+    }
+
+    private void saveShotFrameLog() {
+        if (shotFrameLog.length() == 0) return;
+        File file = new File(Environment.getExternalStorageDirectory(),
+                "JimothyTeleOp-" + shotCaptureRunId + "-" + feedBurstId + ".txt");
+        try (FileWriter writer = new FileWriter(file)) {
+            writer.write(shotFrameLog.toString());
+        } catch (IOException e) {
+            RobotLog.ee(TAG, "Could not save shot frame log %s: %s", file.getName(), e.getMessage());
+        } finally {
+            shotFrameLog.setLength(0);
+        }
+    }
+
+    @Override
+    public void stop() {
+        super.stop();
+        saveShotFrameLog();
     }
 
     private void updateWindmillFeedPower() {
@@ -236,8 +339,54 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
         if (target.hasRange) {
             double ticksPerRevolution = launcher == null
                     ? 1.0 : launcher.getMotorType().getTicksPerRev();
-            launcherTargetVelocity = shooterRpmForRange(target.rangeInches) * ticksPerRevolution / 60.0;
+            launcherTargetVelocity = shooterVelocityForPose(target.rangeInches,
+                    target.rollDegrees, target.yawDegrees, target.redScoring, ticksPerRevolution);
         }
+    }
+
+    static double shooterVelocityForPose(double rangeInches, double rollDegrees,
+                                         double yawDegrees, boolean useScoringCalibration,
+                                         double ticksPerRevolution) {
+        double velocity = shooterRpmForRange(rangeInches) * ticksPerRevolution / 60.0;
+        if (!useScoringCalibration) return velocity;
+        boolean corner = usesScoringCornerCalibration(rangeInches, rollDegrees);
+        velocity *= scoringShooterSpeedScale(rangeInches, rollDegrees, yawDegrees, corner);
+        return corner ? velocity
+                : blendEmpiricalShooterVelocity(rangeInches, rollDegrees, velocity);
+    }
+
+    private static boolean usesScoringCornerCalibration(double rangeInches, double rollDegrees) {
+        // The 640x480 corner trial was at 75.3 inches and +38.8 degrees of roll.
+        return rangeInches >= 65.0 && rangeInches <= 85.0
+                && rollDegrees >= 25.0 && rollDegrees <= 50.0;
+    }
+
+    private static double scoringShooterSpeedScale(double rangeInches, double rollDegrees,
+                                                   double yawDegrees, boolean corner) {
+        if (corner) return RED_SCORING_CORNER_SPEED_SCALE;
+        double scale = frontShotSpeedScale(rangeInches, rollDegrees, yawDegrees);
+        if (rangeInches >= 55.0 && rangeInches <= 70.0
+                && rollDegrees >= -50.0 && rollDegrees <= -25.0) {
+            scale = Math.min(scale, RED_SCORING_OPPOSITE_CORNER_SPEED_SCALE);
+        }
+        return scale;
+    }
+
+    private static double blendEmpiricalShooterVelocity(double rangeInches, double rollDegrees,
+                                                         double targetVelocity) {
+        // Wheel-RPM midpoint from scripts/fit_shooter_rpm_envelope.py, 32 labeled trials.
+        double distance = (rangeInches - 52.0) / 10.0;
+        double roll = rollDegrees / 30.0;
+        double wheelRpm = 2548.7723 + 36.7044 * distance + 31.7261 * Math.abs(roll)
+                + 0.3186 * roll + 6.5259 * distance * roll;
+        double empiricalTicksPerSecond = wheelRpm * 28.0 / 60.0;
+        // Taper the fit at the edges of the measured distance and roll coverage.
+        double distanceWeight = Range.clip(Math.min((rangeInches - 43.0) / 2.0,
+                (64.0 - rangeInches) / 2.0), 0.0, 1.0);
+        double rollWeight = Range.clip((40.0 - Math.abs(rollDegrees)) / 3.0, 0.0, 1.0);
+        double adjustment = Range.clip((empiricalTicksPerSecond - targetVelocity) * 0.5,
+                -25.0, 25.0);
+        return targetVelocity + adjustment * distanceWeight * rollWeight;
     }
 
     public static double shooterRpmForRange(double rangeInches) {
@@ -276,14 +425,12 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
 
     @Override
     protected double windmillFeedReadyFraction() {
-        // Red/Blue TeleOp keep shooter speed automatic, but both bumpers are
-        // direct manual windmill controls with no velocity gate.
-        return 0.0;
+        return target.waitForFlywheelRecovery ? RED_SCORING_CORNER_FEED_RESUME_FRACTION : 0.0;
     }
 
     @Override
     protected double windmillFeedPauseFraction() {
-        return 0.0;
+        return target.waitForFlywheelRecovery ? READY_SPEED_FRACTION : 0.0;
     }
 
     @Override
@@ -299,7 +446,7 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
 
     @Override
     protected double idleWindmillPower() {
-        return Math.copySign(IDLE_REVERSE_POWER, leftBumperWindmillPower());
+        return Math.copySign(defaultIdleWindmillPower(), leftBumperWindmillPower());
     }
 
     @Override
@@ -309,26 +456,42 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
             return manualRotation;
         }
 
-        double desiredBearing = target.desiredBearingDegrees;
-        double rawBearingError = target.bearingDegrees - desiredBearing;
+        double rawBearingError = target.bearingDegrees - target.desiredBearingDegrees;
         filteredAimErrorDegrees = Double.isNaN(filteredAimErrorDegrees)
                 ? rawBearingError
                 : AUTO_AIM_FILTER_ALPHA * rawBearingError
                 + (1.0 - AUTO_AIM_FILTER_ALPHA) * filteredAimErrorDegrees;
-        if (Math.abs(filteredAimErrorDegrees) <= AUTO_AIM_TOLERANCE_DEGREES) {
+        double aimErrorDegrees = filteredAimErrorDegrees;
+        boolean aligned = target.redScoring ? target.angleReady
+                : Math.abs(aimErrorDegrees) <= AUTO_AIM_TOLERANCE_DEGREES;
+        if (aligned) {
             return 0.0;
+        }
+        if (Math.abs(aimErrorDegrees) <= AUTO_AIM_TOLERANCE_DEGREES
+                || Math.signum(aimErrorDegrees) != Math.signum(rawBearingError)) {
+            aimErrorDegrees = rawBearingError;
         }
 
         // Positive camera bearing requires the opposite drivetrain rotation
         // sign from the manual right-stick convention.
-        double absoluteError = Math.abs(filteredAimErrorDegrees);
+        double absoluteError = Math.abs(aimErrorDegrees);
         double gain = absoluteError > 15.0 ? AUTO_AIM_FAR_KP
                 : absoluteError > 5.0 ? AUTO_AIM_MID_KP
                 : AUTO_AIM_NEAR_KP;
-        double rotation = Range.clip(-filteredAimErrorDegrees * gain,
+        double rotation = Range.clip(-aimErrorDegrees * gain,
                 -AUTO_AIM_MAX_POWER, AUTO_AIM_MAX_POWER);
-        if (Math.abs(rotation) < AUTO_AIM_MIN_POWER) {
-            rotation = Math.copySign(AUTO_AIM_MIN_POWER, rotation);
+        double minimumTurnPower = target.useRedScoringCornerCalibration
+                ? RED_SCORING_CORNER_MIN_TURN_POWER : AUTO_AIM_MIN_POWER;
+        if (target.redScoring && !target.useRedScoringCornerCalibration) {
+            double settleRatio = Range.clip((absoluteError - 0.75) / (2.5 - 0.75), 0.0, 1.0);
+            double travelRatio = Range.clip((absoluteError - 2.5) / (8.0 - 2.5), 0.0, 1.0);
+            minimumTurnPower = RED_SCORING_SETTLE_TURN_POWER + settleRatio
+                    * (RED_SCORING_MIN_TURN_POWER - RED_SCORING_SETTLE_TURN_POWER)
+                    + travelRatio
+                    * (RED_SCORING_LARGE_ERROR_TURN_POWER - RED_SCORING_MIN_TURN_POWER);
+        }
+        if (Math.abs(rotation) < minimumTurnPower) {
+            rotation = Math.copySign(minimumTurnPower, rotation);
         }
         return rotation;
     }
@@ -348,20 +511,8 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
         double minimumReadyDistance = minimumReadyDistance(target);
         boolean distanceReady = target.hasRange
                 && target.rangeInches >= minimumReadyDistance;
-        boolean targetUpright = isUpright(target.rollDegrees);
-        boolean instantaneousReady = targetUpright && target.angleReady && distanceReady && atSpeed;
-        long now = System.nanoTime();
-        if (instantaneousReady != pendingReadyToShoot) {
-            pendingReadyToShoot = instantaneousReady;
-            pendingReadySinceNanos = now;
-        }
-        double confirmSeconds = pendingReadyToShoot
-                ? GREEN_CONFIRM_SECONDS : RED_CONFIRM_SECONDS;
-        if (displayedReadyToShoot != pendingReadyToShoot
-                && (now - pendingReadySinceNanos) / 1_000_000_000.0 >= confirmSeconds) {
-            displayedReadyToShoot = pendingReadyToShoot;
-        }
-        boolean readyToShoot = targetUpright && displayedReadyToShoot;
+        boolean readyToShoot = isUpright(target.rollDegrees)
+                && target.angleReady && distanceReady && atSpeed;
         boolean feedRequested = gamepad2.right_bumper;
         if (feedRequested && !lastFeedRequested) {
             burstStartRpm = Double.NaN;
@@ -423,6 +574,11 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
         telemetry.addData("Shooter readiness", "%.0f / %.0f ticks/s; %s",
                 actualVelocity, launcherTargetVelocity,
                 readyToShoot ? "READY - PRESS RB TO FEED" : "NOT READY");
+        if (target.hasRange && !readyToShoot) {
+            telemetry.addData("Waiting for", !isUpright(target.rollDegrees) ? "upright target"
+                    : !target.angleReady ? "bearing alignment"
+                    : !distanceReady ? "minimum shot distance" : "flywheel speed");
+        }
         telemetry.addData("Shooter motor RPM", "Now %.1f | Target %.1f",
                 actualRpm, targetRpm);
         telemetry.addData("Windmill feed power", "%.4f (%d/%d) | GP2 D-pad up/down between bursts",
@@ -624,7 +780,10 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
 
             boolean hasRange = detection.ftcPose != null
                     && Double.isFinite(detection.ftcPose.range)
-                    && detection.ftcPose.range > 0.0;
+                    && detection.ftcPose.range > 0.0
+                    && Double.isFinite(detection.ftcPose.bearing)
+                    && Double.isFinite(detection.ftcPose.roll)
+                    && Double.isFinite(detection.ftcPose.yaw);
             boolean accepted = allianceTarget && hasRange;
             if (reportDetections) {
                 String status = !allianceTarget ? "outside target filter"
@@ -643,10 +802,17 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
             }
 
             uprightTagVisible |= isUpright(detection.ftcPose.roll);
+            double rangeInches = detection.ftcPose.range;
+            double rollDegrees = detection.ftcPose.roll;
+            boolean redScoring = !mirroredTarget && "Red".equals(teleOpAllianceName());
+            boolean useRedScoringCornerCalibration = redScoring
+                    && usesScoringCornerCalibration(rangeInches, rollDegrees);
+            double shooterSpeedScale = redScoring ? scoringShooterSpeedScale(rangeInches,
+                    rollDegrees, detection.ftcPose.yaw, useRedScoringCornerCalibration) : 1.0;
             TargetObservation candidate = new TargetObservation(name,
-                    detection.ftcPose.range, detection.ftcPose.bearing,
-                    detection.ftcPose.yaw, detection.ftcPose.roll,
-                    mirroredTarget);
+                    rangeInches, detection.ftcPose.bearing, detection.ftcPose.yaw, rollDegrees,
+                    mirroredTarget, redScoring, useRedScoringCornerCalibration,
+                    useRedScoringCornerCalibration || shooterSpeedScale < 1.0, detection);
             if (!best.hasRange
                     || Math.abs(candidate.bearingDegrees) < Math.abs(best.bearingDegrees)) {
                 best = candidate;
@@ -658,6 +824,47 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     private static boolean isUpright(double rollDegrees) {
         // Allow angled approaches while rejecting sideways and inverted targets.
         return Math.abs(Math.IEEEremainder(rollDegrees, 360.0)) < 90.0;
+    }
+
+    private static double frontShotSpeedScale(double rangeInches, double rollDegrees,
+                                              double yawDegrees) {
+        // Blend the speed correction out beyond the calibrated distances.
+        double distanceWeight = Range.clip(Math.min((rangeInches - 40.0) / 3.0,
+                (60.0 - rangeInches) / 5.0), 0.0, 1.0);
+        double obliquenessDegrees = Math.max(Math.abs(rollDegrees), yawFaceError(yawDegrees));
+        // Trials around 51 inches still overshot at 17.5 and 22 degrees with partial correction.
+        double frontWeight = Range.clip((32.0 - obliquenessDegrees) / 10.0, 0.0, 1.0);
+        // At 47–57 inches, the angled trials overshot as the front correction faded.
+        // Extend the correction across both approach directions and taper beyond the trials.
+        double angledDistanceWeight = Range.clip(Math.min((rangeInches - 43.0) / 4.0,
+                (60.0 - rangeInches) / 5.5), 0.0, 1.0);
+        double angledPoseWeight = Range.clip((45.0 - obliquenessDegrees) / 7.0, 0.0, 1.0);
+        double angleWeight = Math.max(frontWeight, 0.90 * angledDistanceWeight * angledPoseWeight);
+        // The 43.5-inch bursts hit low at the same speed that cleared at 47.7 inches.
+        double distanceRatio = Range.clip((rangeInches - RED_SCORING_CLOSE_TRIAL_INCHES)
+                / (RED_SCORING_FRONT_TRIAL_INCHES - RED_SCORING_CLOSE_TRIAL_INCHES), 0.0, 1.0);
+        double frontScale = RED_SCORING_CLOSE_SPEED_SCALE
+                + distanceRatio * (RED_SCORING_FRONT_SPEED_SCALE - RED_SCORING_CLOSE_SPEED_SCALE);
+        // Aligned bursts at 58–63 inches and 32–37 degrees of roll still overshot.
+        double longPoseWeight = longObliqueWeight(rangeInches, obliquenessDegrees);
+        // The aligned 58-inch trial still overshot at nearly 40 degrees of negative roll.
+        double negativeRollWeight = longObliqueWeight(rangeInches, Math.min(-rollDegrees, 38.0))
+                * Range.clip((47.0 + rollDegrees) / 6.0, 0.0, 1.0);
+        double correctionWeight = Math.max(distanceWeight * angleWeight,
+                0.35 * Math.max(longPoseWeight, negativeRollWeight) + 0.20 * negativeRollWeight);
+        return 1.0 + correctionWeight * (frontScale - 1.0);
+    }
+
+    private static double longObliqueWeight(double rangeInches, double angleDegrees) {
+        double distanceWeight = Range.clip(Math.min((rangeInches - 54.0) / 4.0,
+                (70.0 - rangeInches) / 6.0), 0.0, 1.0);
+        double angleWeight = Range.clip(Math.min((angleDegrees - 25.0) / 7.0,
+                (45.0 - angleDegrees) / 7.0), 0.0, 1.0);
+        return distanceWeight * angleWeight;
+    }
+
+    private static double yawFaceError(double yawDegrees) {
+        return Math.abs(Math.IEEEremainder(yawDegrees, 180.0));
     }
 
     private TargetObservation findTargetWithMemory() {
@@ -724,10 +931,17 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
         final double allowedMinBearingDegrees;
         final double allowedMaxBearingDegrees;
         final boolean angleReady;
+        final boolean redScoring;
+        final boolean useRedScoringCornerCalibration;
+        final boolean waitForFlywheelRecovery;
+        final AprilTagDetection detection;
 
         TargetObservation(String name, double rangeInches, double bearingDegrees,
                           double yawDegrees, double rollDegrees,
-                          boolean mirroredTarget) {
+                          boolean mirroredTarget, boolean redScoring,
+                          boolean useRedScoringCornerCalibration,
+                          boolean waitForFlywheelRecovery,
+                          AprilTagDetection detection) {
             this.visible = true;
             this.hasRange = true;
             this.name = name;
@@ -735,12 +949,13 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
             this.bearingDegrees = bearingDegrees;
             this.yawDegrees = yawDegrees;
             this.rollDegrees = rollDegrees;
+            this.redScoring = redScoring;
+            this.useRedScoringCornerCalibration = useRedScoringCornerCalibration;
+            this.waitForFlywheelRecovery = waitForFlywheelRecovery;
+            this.detection = detection;
             this.calibrationApproachDegrees = mirroredTarget
                     ? -rollDegrees : rollDegrees;
-            double wrappedYaw = Math.abs(yawDegrees) % 360.0;
-            if (wrappedYaw > 180.0) wrappedYaw = 360.0 - wrappedYaw;
-            this.yawFaceErrorDegrees = Math.min(wrappedYaw,
-                    Math.abs(180.0 - wrappedYaw));
+            this.yawFaceErrorDegrees = yawFaceError(yawDegrees);
             double distanceRatio = Range.clip(
                     (rangeInches - CLOSE_DISTANCE_INCHES)
                             / (FAR_DISTANCE_INCHES - CLOSE_DISTANCE_INCHES),
@@ -752,8 +967,30 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
                     calibrationApproachDegrees,
                     NEGATIVE_45_TARGET_BEARING_DEGREES, ZERO_TARGET_BEARING_DEGREES,
                     POSITIVE_45_TARGET_BEARING_DEGREES);
-            this.desiredBearingDegrees = mirroredTarget
-                    ? -baseDesiredBearing : baseDesiredBearing;
+            double desiredBearing = mirroredTarget ? -baseDesiredBearing : baseDesiredBearing;
+            double longLeftWeight = redScoring ? longObliqueWeight(rangeInches, -rollDegrees) : 0.0;
+            // At 55 inches and +29 degrees all five missed right with bearing on target.
+            double nearPositiveRollWeight = Range.clip(Math.min((rangeInches - 50.0) / 4.0,
+                    (61.0 - rangeInches) / 5.0), 0.0, 1.0)
+                    * Range.clip((rollDegrees - 24.0) / 4.0, 0.0, 1.0);
+            // At 64 inches and +35 degrees the first trim had faded and shots landed 3 inches right.
+            double farPositiveRollWeight = Range.clip(Math.min((rangeInches - 56.0) / 3.0,
+                    (70.0 - rangeInches) / 5.0), 0.0, 1.0)
+                    * Range.clip((rollDegrees - 30.0) / 3.0, 0.0, 1.0);
+            double positiveRollTrimWeight = redScoring
+                    ? Math.max(nearPositiveRollWeight, farPositiveRollWeight) : 0.0;
+            // The first trim helped near +28 degrees, but at +31 degrees all five still missed right.
+            double steepRollWeight = Range.clip((rollDegrees - 28.0) / 3.0, 0.0, 1.0)
+                    * Range.clip((38.0 - rollDegrees) / 7.0, 0.0, 1.0);
+            if (useRedScoringCornerCalibration) {
+                desiredBearing += RED_SCORING_CORNER_BEARING_TRIM_DEGREES;
+            } else if (redScoring) {
+                desiredBearing -= RED_SCORING_LONG_LEFT_TRIM_DEGREES * longLeftWeight;
+                desiredBearing -= (RED_SCORING_POSITIVE_ROLL_LEFT_TRIM_DEGREES
+                        + RED_SCORING_STEEP_ROLL_EXTRA_LEFT_TRIM_DEGREES * steepRollWeight)
+                        * positiveRollTrimWeight;
+            }
+            this.desiredBearingDegrees = desiredBearing;
             double baseLeftTolerance = interpolateApproachAngle(
                     calibrationApproachDegrees,
                     NEGATIVE_45_LEFT_TOLERANCE_DEGREES,
@@ -768,6 +1005,16 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
                     ? baseRightTolerance : baseLeftTolerance;
             double rightTolerance = mirroredTarget
                     ? baseLeftTolerance : baseRightTolerance;
+            if (useRedScoringCornerCalibration) {
+                leftTolerance = RED_SCORING_CORNER_AIM_TOLERANCE_DEGREES;
+                rightTolerance = RED_SCORING_CORNER_AIM_TOLERANCE_DEGREES;
+            } else if (redScoring) {
+                double tolerance = AUTO_AIM_TOLERANCE_DEGREES
+                        + Math.max(longLeftWeight, positiveRollTrimWeight)
+                        * (RED_SCORING_LONG_AIM_TOLERANCE_DEGREES - AUTO_AIM_TOLERANCE_DEGREES);
+                leftTolerance = Math.min(leftTolerance, tolerance);
+                rightTolerance = Math.min(rightTolerance, tolerance);
+            }
             this.allowedMinBearingDegrees = desiredBearingDegrees - leftTolerance;
             this.allowedMaxBearingDegrees = desiredBearingDegrees + rightTolerance;
             this.angleReady = bearingDegrees >= allowedMinBearingDegrees
@@ -789,6 +1036,10 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
             allowedMinBearingDegrees = Double.NaN;
             allowedMaxBearingDegrees = Double.NaN;
             angleReady = false;
+            redScoring = false;
+            useRedScoringCornerCalibration = false;
+            waitForFlywheelRecovery = false;
+            detection = null;
         }
 
         static TargetObservation none() {
