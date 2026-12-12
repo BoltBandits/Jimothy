@@ -1,0 +1,4 @@
+﻿Driver reported 4 shots overshot and hit the rim during this run. Bursts 1–3 used about 1200 ticks/sec at about 51 inches. Exact shot-to-burst mapping is unconfirmed.
+Driver reported 3 of 4 scored, fourth bounced on right rim. Latest captured burst JimothyTeleOp-1797047386317-4, exact ball timestamps unconfirmed.
+Driver reported all 4 scored right of hive center. Latest captured burst JimothyTeleOp-1797047386317-5, exact ball timestamps unconfirmed.
+Driver reported four shots before deployment, outcome unreported. Latest captured burst JimothyTeleOp-1797047386317-7.

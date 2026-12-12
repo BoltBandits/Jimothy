@@ -1,0 +1,58 @@
+{
+  "units": "encoder-derived wheel RPM (28 ticks/rev)",
+  "scope": "Red scoring; empirical candidate interval, not a confidence interval",
+  "feature_order": [
+    "intercept",
+    "(distance_in-52)/10",
+    "abs(roll_deg/30)",
+    "roll_deg/30",
+    "(distance_in-52)/10 * roll_deg/30"
+  ],
+  "midpoint_coefficients": [
+    2548.7722579756164,
+    36.70444332334336,
+    31.72609304154677,
+    0.3185706369542834,
+    6.5259463880465685
+  ],
+  "half_width_rpm": 48.27290111087796,
+  "fit_trials": 32,
+  "band_support": {
+    "Roll < \u221230\u00b0": {
+      "min_distance_in": 49.305,
+      "max_distance_in": 63.14,
+      "representative_roll_deg": -34.23,
+      "fit_trials": 15
+    },
+    "\u221230\u00b0 \u2264 roll < \u221210\u00b0": {
+      "min_distance_in": 47.41,
+      "max_distance_in": 54.31,
+      "representative_roll_deg": -25.74,
+      "fit_trials": 3
+    },
+    "\u221210\u00b0 \u2264 roll < +10\u00b0": {
+      "min_distance_in": 42.510000000000005,
+      "max_distance_in": 51.475,
+      "representative_roll_deg": 1.3050000000000002,
+      "fit_trials": 5
+    },
+    "+10\u00b0 \u2264 roll < +20\u00b0": {
+      "min_distance_in": 50.98,
+      "max_distance_in": 51.004999999999995,
+      "representative_roll_deg": 16.6575,
+      "fit_trials": 2
+    },
+    "+20\u00b0 \u2264 roll < +25\u00b0": {
+      "min_distance_in": 51.75,
+      "max_distance_in": 57.81,
+      "representative_roll_deg": 22.195,
+      "fit_trials": 5
+    },
+    "Roll \u2265 +25\u00b0": {
+      "min_distance_in": 56.325,
+      "max_distance_in": 57.385000000000005,
+      "representative_roll_deg": 28.2875,
+      "fit_trials": 2
+    }
+  }
+}

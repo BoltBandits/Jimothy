@@ -1,0 +1,1 @@
+SHOT_FRAME_REQUEST file=JimothyTeleOp-1797030270799-3-1 alliance=Red burst=3 elapsed=0.000 tag=RED SCORING tag_frame_ns=166132883879 range=64.52 bearing=-1.79 desired=-1.82 yaw=29.41 pitch=32.54 roll=32.84 tag_x=2.01 tag_y=64.49 tag_z=1.42 velocity=1300 target_velocity=1282 ready=true aim=false feeding=true

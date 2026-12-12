@@ -1,0 +1,2 @@
+SHOT_FRAME_REQUEST file=JimothyTeleOp-1797030270799-11-1 alliance=Red burst=11 elapsed=0.000 tag=NONE tag_frame_ns=0 range=NaN bearing=NaN desired=NaN yaw=NaN pitch=NaN roll=NaN tag_x=NaN tag_y=NaN tag_z=NaN velocity=1200 target_velocity=1072 ready=false aim=false feeding=true
+SHOT_FRAME_REQUEST file=JimothyTeleOp-1797030270799-11-2 alliance=Red burst=11 elapsed=0.251 tag=NONE tag_frame_ns=0 range=NaN bearing=NaN desired=NaN yaw=NaN pitch=NaN roll=NaN tag_x=NaN tag_y=NaN tag_z=NaN velocity=1200 target_velocity=1072 ready=false aim=false feeding=true
