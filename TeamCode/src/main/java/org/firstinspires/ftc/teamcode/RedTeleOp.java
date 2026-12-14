@@ -98,7 +98,7 @@ public class RedTeleOp extends JimothyUpgradedTeleOp {
     private static final double RED_SCORING_SETTLE_START_DEGREES = 4.0;
     private static final double SIDE_AIM_TRIM_PER_DEGREE = 0.05;
     private static final double MAX_SIDE_AIM_TRIM_DEGREES = 2.0;
-    static final double SHOT_AIM_LEFT_DEGREES = 5.0;
+    static final double SHOT_AIM_LEFT_DEGREES = 1.0;
     private static final double STEEP_APPROACH_BEARING_TRIM_DEGREES = 1.0;
     private static final double STEEP_LONG_SHOT_SPEED_INCREASE = 0.02;
     private static final double VERY_STEEP_MIDRANGE_SPEED_REDUCTION = 0.04;
