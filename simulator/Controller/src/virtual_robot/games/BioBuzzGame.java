@@ -44,7 +44,8 @@ public final class BioBuzzGame extends Game {
     private static final double H = VirtualField.HALF_FIELD_WIDTH_METERS;
     // Flowers sit ~0.3 m inside each wall midpoint; tune to match biobuzz648.bmp.
     private static final Zone[] FLOWERS = new Zone[] {
-            new Zone("Flower-N",  0.0,  H - 0.30, 0.25),
+            new Zone("Flower-N", -24 * 0.0254, 61 * 0.0254, 0.25),
+            new Zone("Garden pickup", -58 * 0.0254, -58 * 0.0254, 0.25),
             new Zone("Flower-S",  0.0, -(H - 0.30), 0.25),
             new Zone("Flower-E",  H - 0.30,  0.0, 0.25),
             new Zone("Flower-W", -(H - 0.30), 0.0, 0.25),
@@ -85,7 +86,24 @@ public final class BioBuzzGame extends Game {
     }
 
     @Override
-    public void resetGameElements() { BioBuzzScoreboard.reset(); }
+    public void resetGameElements() {
+        BioBuzzScoreboard.reset();
+        java.util.Arrays.fill(flowerDwell, 0);
+        java.util.Arrays.fill(gardenDwell, 0);
+        hiveDwell = 0;
+        armDown = false;
+    }
+
+    public volatile boolean armDown;
+    public void preload(int count) {
+        for (int i = 0; i < Math.min(count, BioBuzzScoreboard.MAX_CARRY); i++)
+            BioBuzzScoreboard.pickupOnePollen("preload");
+    }
+
+    // Practice scoring windows from the route sketch. No projectile simulation.
+    private boolean shotAt(double x, double y, double heading, double tx, double ty, double angle) {
+        return Math.hypot(x-tx, y-ty) < 4 && Math.abs(Math.IEEEremainder(heading-angle,360)) < 8;
+    }
 
     @Override public boolean hasHumanPlayer() { return false; }
     @Override public boolean isHumanPlayerAuto() { return false; }
@@ -115,7 +133,7 @@ public final class BioBuzzGame extends Game {
         // --- flower pickup --------------------------------------------------
         for (int i = 0; i < FLOWERS.length; i++) {
             Zone f = FLOWERS[i];
-            if (f.contains(botXm, botYm) && intakePower > INTAKE_ON) {
+            if ((i != 0 || armDown) && f.contains(botXm, botYm) && intakePower > INTAKE_ON) {
                 flowerDwell[i] += millis;
                 if (flowerDwell[i] >= PICKUP_DWELL_MS) {
                     if (BioBuzzScoreboard.pickupOnePollen(f.name)) {
@@ -131,7 +149,10 @@ public final class BioBuzzGame extends Game {
         }
 
         // --- hive launch ----------------------------------------------------
-        boolean readyToLaunch = HIVE.contains(botXm, botYm)
+        double x = botXm / 0.0254 + 72, y = botYm / 0.0254 + 72;
+        double heading = 90 + Math.toDegrees(bot.getHeadingRadians());
+        boolean readyToLaunch = (shotAt(x,y,heading,44,14,90)
+                || shotAt(x,y,heading,57,125,270) || shotAt(x,y,heading,14,113,-35))
                 && shooterTicks >= SHOOTER_READY_TICKS
                 && windmillPower <= WINDMILL_FEED;
         if (readyToLaunch) {

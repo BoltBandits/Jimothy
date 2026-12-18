@@ -211,6 +211,17 @@ public abstract class VirtualBot {
             updateDisplay();
         }
 
+        syncChassis();
+    }
+
+    public synchronized void setPracticePose(double east, double north, double heading) {
+        x = (east - 72) * VirtualField.PIXELS_PER_INCH;
+        y = (north - 72) * VirtualField.PIXELS_PER_INCH;
+        headingRadians = heading - Math.PI / 2;
+        syncChassis();
+    }
+
+    private void syncChassis() {
         if (chassisBody != null){
             Transform t = new Transform();
             t.rotate(headingRadians);

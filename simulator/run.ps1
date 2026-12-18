@@ -18,10 +18,10 @@ try {
             java "-Dflower.scenario=$scenario" -cp $cp virtual_robot.controller.Smoke | Tee-Object $log
             if ($LASTEXITCODE) { throw 'Simulator failed' }
             $trace = Get-Content $log -Raw
-            if ($trace -notmatch 'Flower Run Parked') { throw 'Did not park' }
-            if ($scenario -eq 0 -and ($trace -notmatch '6 - Park' -or $trace -notmatch 'Hive deposits: [1-9]' -or
+            if ($trace -notmatch 'Flower Run Parked at 1[34]\.\d+,11[23]\.' -or $trace -notmatch 'Parking shot') { throw 'Did not park' }
+            if ($scenario -eq 0 -and ($trace -notmatch 'Curve into red parking' -or $trace -notmatch 'Hive deposits: [1-9]' -or
                     ([regex]::Matches($trace,'Pollen trip')).Count -ne 4)) { throw 'Collection failed' }
-            if ($scenario -eq 2 -and ($trace -notmatch '3 - Park early' -or $trace -match 'Hive shot|Pollen trip')) {
+            if ($scenario -eq 2 -and ($trace -notmatch 'Park directly' -or $trace -match 'Hive shot|Pollen trip')) {
                 throw 'Tag timeout failed'
             }
         }
