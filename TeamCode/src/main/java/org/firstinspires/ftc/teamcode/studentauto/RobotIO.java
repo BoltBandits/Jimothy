@@ -8,6 +8,9 @@ public interface RobotIO {
     double x();
     double y();
     void drive(double east, double north);
+    double headingDegrees();
+    void drive(double east, double north, double counterClockwise);
+    default void turn(double power) { drive(0, 0, power); }
     void intake(boolean on);
     void arm(boolean down);
     void targetRpm(double rpm);

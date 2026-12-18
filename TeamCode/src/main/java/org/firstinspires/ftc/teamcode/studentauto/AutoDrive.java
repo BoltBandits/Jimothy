@@ -1,11 +1,36 @@
 package org.firstinspires.ftc.teamcode.studentauto;
 
-/** Fixed heading follower. Each control point pair is in field inches. */
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+
+/** Field inches, angles in degrees at the student interface. */
 public final class AutoDrive {
     private final RobotIO io;
     private final Runnable tick;
     public double timeout = 8;
     AutoDrive(RobotIO io, Runnable tick) { this.io = io; this.tick = tick; }
+
+    public void follow(Path path) { follow(path, timeout); }
+
+    public void follow(Path path, double seconds) {
+        double end = io.seconds() + seconds;
+        try {
+            for (int i = 0; i <= 100; i++) {
+                Pose goal = path.get(i / 100.0);
+                while (true) {
+                    double dx = goal.x() - io.x(), dy = goal.y() - io.y();
+                    double distance = Math.hypot(dx, dy);
+                    double error = Math.IEEEremainder(Math.toDegrees(goal.heading()) - io.headingDegrees(), 360);
+                    if (distance <= (i == 100 ? 0.55 : 6)
+                            && Math.abs(error) <= (i == 100 ? 1.5 : 20)) break;
+                    if (io.seconds() >= end) throw new JimothyAutoBase.Halt("Drive timeout");
+                    double gain = Math.min(0.8 / distance, 0.14);
+                    io.drive(dx * gain, dy * gain, Math.max(-0.6, Math.min(0.6, error * 0.016)));
+                    tick.run();
+                }
+            }
+        } finally { stop(); }
+    }
 
     public void follow(double[] curve) { follow(curve, timeout); }
     public void follow(double[] curve, double seconds) {
@@ -37,8 +62,23 @@ public final class AutoDrive {
             tick.run();
         }
     }
+    /** Field angle in degrees, east = 0, north = 90. */
+    public void turnTo(double degrees) {
+        double end = io.seconds() + timeout;
+        try {
+            while (true) {
+                double error = Math.IEEEremainder(degrees - io.headingDegrees(), 360);
+                if (Math.abs(error) < 1.5) return;
+                if (io.seconds() >= end) throw new JimothyAutoBase.Halt("Turn timeout");
+                io.turn(Math.max(-0.6, Math.min(0.6, error * 0.016)));
+                tick.run();
+            }
+        } finally { stop(); }
+    }
+
     public void forwardInches(double inches) {
-        try { seek(io.x(), io.y() + inches, 0.06, io.seconds() + timeout); }
+        double h = Math.toRadians(io.headingDegrees());
+        try { seek(io.x() + inches * Math.cos(h), io.y() + inches * Math.sin(h), 0.06, io.seconds() + timeout); }
         finally { stop(); }
     }
     public void backwardInches(double inches) { forwardInches(-inches); }
