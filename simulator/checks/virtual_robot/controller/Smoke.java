@@ -18,7 +18,9 @@ public class Smoke extends VirtualRobotApplication {
                 Thread.sleep(1200);
                 Platform.runLater(b::fire);
                 Thread.sleep(Integer.getInteger("flower.scenario",0)==2 ? 29000 : 39000);
-                Platform.runLater(() -> { if ("STOP".equals(b.getText())) b.fire(); Platform.exit(); });
+                Platform.runLater(() -> { if ("STOP".equals(b.getText())) b.fire(); });
+                Thread.sleep(1000);
+                Platform.runLater(Platform::exit);
             } catch(Exception e) { throw new RuntimeException(e); }
         }).start();
     }
