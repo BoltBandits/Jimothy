@@ -1,0 +1,1 @@
+SHOT_FRAME_REQUEST file=JimothyTeleOp-1798756763789-2-1 alliance=Blue burst=2 elapsed=0.000 tag=NONE tag_frame_ns=0 range=NaN bearing=NaN desired=NaN yaw=NaN pitch=NaN roll=NaN tag_x=NaN tag_y=NaN tag_z=NaN velocity=1520 target_velocity=1532 ready=false aim=false feeding=false
