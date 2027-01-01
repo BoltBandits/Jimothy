@@ -1,0 +1,7 @@
+mechanism,burst,source,rb_hold,gap12_ms,gap23_ms,gap34_ms,fourth_low_s
+Windmill,1,red-blue-teleop-repeat-bursts.log,1,262.0,541.0,813.0,2.176
+Windmill,2,red-blue-teleop-third-pair.log,1,290.0,584.0,244.0,1.528
+Windmill,3,red-blue-teleop-third-pair.log,2,278.0,543.0,537.0,1.723
+Trigger wheels,1,1798762917484,2,581.52,692.88,670.19,2.2345
+Trigger wheels,2,1798762917484,4,546.18,608.28,461.87,2.0544
+Trigger wheels,3,1798762917484,6,677.39,942.24,588.0,2.5865
